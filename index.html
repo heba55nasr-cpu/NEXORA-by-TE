@@ -62,11 +62,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 @media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important}header,.noprint,.crumb,#splash,#loginScreen{display:none!important}main{max-width:none!important;padding:0!important}#certImg{border:0;border-radius:0;width:100vw}}
 
 /* NX_ADMIN_PANEL_V1 */
-#nxAdminOverlay{position:fixed;inset:0;z-index:1000;background:rgba(5,3,12,.96);display:none;overflow-x:auto;overflow-y:auto;padding:16px;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-#nxAdminOverlay.open{display:block}
-#nxAdminOverlay .nxa-wrap{width:max(100%,680px);max-width:1100px;box-sizing:border-box}
-#nxAdminOverlay .nxa-table{min-width:640px}
-.nxa-wrap{max-width:1100px;margin:0 auto;background:#100b1d;border:1px solid #49356c;border-radius:22px;min-height:calc(100dvh - 32px);padding:18px}
+#nxAdminOverlay{position:fixed;inset:0;z-index:1000;background:rgba(5,3,12,.96);display:none;overflow:auto;padding:16px;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y} #nxAdminOverlay.open{display:block} #nxAdminOverlay .nxa-wrap{width:min(1100px,calc(100vw - 32px));height:calc(100dvh - 32px);min-width:320px;min-height:300px;max-width:none;box-sizing:border-box;overflow:auto;resize:both;position:relative;transform:translate(var(--nxa-drag-x,0px),var(--nxa-drag-y,0px));touch-action:pan-x pan-y} #nxAdminOverlay .nxa-table{min-width:640px} .nxa-wrap{margin:0 auto;background:#100b1d;border:1px solid #49356c;border-radius:22px;padding:18px}
 .nxa-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #33264d;padding-bottom:14px}
 .nxa-head h2{margin:0;color:#e9d5ff}.nxa-head .sp{flex:1}
 .nxa-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -315,6 +311,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
  const URL='https://rnsqlxytnduplhyknopm.supabase.co';
  const KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
  const overlay=document.getElementById('nxAdminOverlay');
+  const panel=overlay?.querySelector('.nxa-wrap');
+  const dragBar=overlay?.querySelector('.nxa-head');
+  if(panel&&dragBar){let drag=null;dragBar.style.cursor='move';dragBar.style.touchAction='pan-y';dragBar.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input,select,textarea'))return;drag={x:e.clientX,y:e.clientY,dx:parseFloat(getComputedStyle(panel).getPropertyValue('--nxa-drag-x'))||0,dy:parseFloat(getComputedStyle(panel).getPropertyValue('--nxa-drag-y'))||0};});dragBar.addEventListener('pointermove',e=>{if(!drag)return;panel.style.setProperty('--nxa-drag-x',(drag.dx+e.clientX-drag.x)+'px');panel.style.setProperty('--nxa-drag-y',(drag.dy+e.clientY-drag.y)+'px');});const stop=()=>{drag=null};dragBar.addEventListener('pointerup',stop);dragBar.addEventListener('pointercancel',stop);}
  const login=document.getElementById('nxaLogin');
  const dash=document.getElementById('nxaDashboard');
  const content=document.getElementById('nxaContent');
