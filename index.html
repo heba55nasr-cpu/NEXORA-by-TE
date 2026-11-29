@@ -169,13 +169,14 @@ const CERTN={programming:'Programming Course',art:'Digital Art Course',editing:'
 const TC={ar:{cert:'شهادة إتمام الكورس (مجانية)',certLessons:'مشاهدة الدروس (اختياري)',certExam:'اجتياز الاختبار النهائي',certFree:'الشهادة مجانية وبتظهر في حسابك بمجرد اجتياز الاختبار النهائي، ومشاهدة الدروس اختيارية.',certReady:'شهادتك جاهزة!',certView:'اضغط لعرضها وتحميلها وطباعتها',myCerts:'شهاداتي',none:'لسه معندكش شهادات. اجتاز الاختبار النهائي لأي كورس عشان تحصل على شهادته.',png:'تحميل كصورة',pdf:'تحميل PDF',print:'طباعة',score:'النتيجة',date:'تاريخ الإصدار',no:'رقم الشهادة',congrats:'🎉 مبروك! شهادتك جاهزة',open:'افتح الشهادة',need:'محتاج',toPass:'على الأقل عشان تنجح.',passedMore:'نجحت في الاختبار ✅',unlock:'وشهادتك جاهزة.',back:'رجوع للكورس',loading:'جاري تجهيز الشهادة...'},
 en:{cert:'Course completion certificate (free)',certLessons:'Lessons (optional)',certExam:'Pass the final exam',certFree:'The certificate is free and appears in your account as soon as you pass the final exam. Watching lessons is optional.',certReady:'Your certificate is ready!',certView:'Tap to view, download or print',myCerts:'My certificates',none:'No certificates yet. Pass any course final exam to earn its certificate.',png:'Download image',pdf:'Download PDF',print:'Print',score:'Score',date:'Issue date',no:'Certificate no.',congrats:'🎉 Congratulations! Your certificate is ready',open:'Open certificate',need:'You need',toPass:'or more to pass.',passedMore:'Exam passed ✅',unlock:'your certificate is ready.',back:'Back to course',loading:'Preparing your certificate...'}};
 const tc=k=>TC[lang][k];
-let certs=ls('nx_certs',{}),passes=ls('nx_pass',{});
+let certs=ls('nx_certs',{}),passes=ls('nx_pass',{}),certHistory=ls('nx_cert_history',{});
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function newCertNo(){let x;do{x='NX-'+new Date().getFullYear()+'-'+String(Math.floor(100000+Math.random()*900000))}while(Object.values(certs).some(c=>c.no===x));return x}
 function certStatus(id){const p=progress(id);const ps=passes[id];return{n:p.n,t:p.t,lessonsOk:true,passed:!!ps,score:ps?ps.score:null}}
-function tryIssue(id){if(certs[id])return certs[id];const s=certStatus(id);if(s.passed){certs[id]={no:newCertNo(),name:localStorage.getItem('nx_student_name')||'',score:passes[id].score,date:passes[id].date,course:id};sv('nx_certs',certs);return certs[id]}return null}
-function recordPass(id,pc){if(pc<PASS)return;if(!passes[id])passes[id]={score:pc,date:today()};else if(pc>passes[id].score&&!certs[id])passes[id].score=pc;sv('nx_pass',passes);tryIssue(id)}
+function saveCert(id,score,date){const c={no:newCertNo(),name:localStorage.getItem('nx_student_name')||'',score,date,course:id};if(!Array.isArray(certHistory[id]))certHistory[id]=certs[id]?[certs[id]]:[];certHistory[id].push(c);certs[id]=c;sv('nx_cert_history',certHistory);sv('nx_certs',certs);return c}
+function tryIssue(id){if(certs[id])return certs[id];const s=certStatus(id);if(s.passed)return saveCert(id,passes[id].score,passes[id].date);return null}
+function recordPass(id,pc){if(pc<PASS)return;passes[id]={score:pc,date:today()};sv('nx_pass',passes);saveCert(id,pc,today())}
 function certPanel(id){const c=tryIssue(id)||certs[id];
   if(c)return `<a class="card" href="#/cert/${id}" style="margin-top:14px;border-color:var(--ok)"><b>🏆 ${tc('certReady')}</b><div class="mut">${tc('certView')}</div></a>`;
   const s=certStatus(id);const row=(ok,x)=>`<div class="cstat mut">${ok?'✅':'⬜'} <span>${x}</span></div>`;
@@ -216,8 +217,8 @@ function makePDF(jpg,w,h){const enc=new TextEncoder(),parts=[],offs=[];let len=0
   const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
   const xr=len;let xt='xref\n0 6\n0000000000 65535 f \n';for(let k=1;k<=5;k++)xt+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
   add(xt+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
-async function certPage(id){
-  const c=certs[id];if(!c){location.hash='#/c/'+id;return}
+async function certPage(id,no){
+  const list=Array.isArray(certHistory[id])?certHistory[id]:(certs[id]?[certs[id]]:[]);const c=(no&&list.find(x=>x.no===no))||(!no?certs[id]:null);if(!c){location.hash='#/c/'+id;return}
   const co=course(id);
   app.innerHTML=`<div class="crumb noprint"><a href="#/">${t('home')}</a> › <a href="#/c/${id}">${esc(L(co,'t'))}</a> › <a href="#/certs">${tc('myCerts')}</a></div><h1 class="noprint">🏆 ${tc('myCerts')}</h1><p class="mut noprint">${tc('loading')}</p><img id="certImg" alt="Certificate">
   <div class="row noprint"><button class="pri" id="cPng">⬇ ${tc('png')}</button><button id="cPdf">⬇ ${tc('pdf')}</button><button id="cPrint">🖨 ${tc('print')}</button></div>`;
@@ -229,15 +230,16 @@ async function certPage(id){
   document.getElementById('cPrint').onclick=()=>window.print();
 }
 function certsPage(){
-  const ids=DATA.courses.map(c=>c.id).filter(k=>!!(tryIssue(k)||certs[k]));
+  DATA.courses.forEach(co=>{if(!Array.isArray(certHistory[co.id])&&certs[co.id])certHistory[co.id]=[certs[co.id]]});sv('nx_cert_history',certHistory);
+  const all=DATA.courses.flatMap(co=>(certHistory[co.id]||[]).map(c=>({c,co}))).sort((a,b)=>(b.c.date||'').localeCompare(a.c.date||''));
   let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><h1>🏆 ${tc('myCerts')}</h1>`;
-  if(!ids.length)h+=`<div class="box">${tc('none')}</div>`;
-  else h+=`<div class="grid">`+ids.map(k=>{const c=certs[k],co=course(k);return `<a class="card" href="#/cert/${k}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`}).join('')+`</div>`;
+  if(!all.length)h+=`<div class="box">${tc('none')}</div>`;
+  else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${c.no}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
   app.innerHTML=h;
 }
 
 function render(){if(!localStorage.getItem('nx_student_name'))return;const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
-  if(h[0]==='c')coursePage(h[1]);else if(h[0]==='l')lessonPage(h[1]);else if(h[0]==='q')quizPage(h[1]);else if(h[0]==='cert')certPage(h[1]);else if(h[0]==='certs')certsPage();else home()}
+  if(h[0]==='c')coursePage(h[1]);else if(h[0]==='l')lessonPage(h[1]);else if(h[0]==='q')quizPage(h[1]);else if(h[0]==='cert')certPage(h[1],h[2]);else if(h[0]==='certs')certsPage();else home()}
 window.addEventListener('hashchange',render);
 function showLogin(){document.getElementById('splash').style.display='none';document.getElementById('loginScreen').style.display='grid';document.getElementById('siteShell').style.display='none';}
 function enterSite(name){localStorage.setItem('nx_student_name',name);document.getElementById('loginScreen').style.display='none';document.getElementById('splash').style.display='none';document.getElementById('siteShell').style.display='block';document.getElementById('studentBadge').textContent=name;render();}
