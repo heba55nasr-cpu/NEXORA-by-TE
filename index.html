@@ -101,7 +101,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 <header>
   <a class="logo" href="#/"><img src="icon-192.png" alt=""><span>NEXORA</span></a>
   <span class="sp"></span>
-  <span id="studentBadge" class="mut" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><a class="btn" href="#/certs" title="شهاداتي / My certificates">🏆</a><button id="logout" type="button" title="تغيير الاسم">خروج</button><a class="profile-avatar" href="#/account" title="الملف الشخصي" aria-label="الملف الشخصي"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9dce3"/><circle cx="20" cy="14" r="7" fill="#737985"/><path d="M7 36c1.5-8 6.2-12 13-12s11.5 4 13 12" fill="#737985"/></svg></a><button id="lang" aria-label="language">EN</button>
+  <span id="studentBadge" class="mut" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="logout" type="button" title="تغيير الاسم">خروج</button><a class="profile-avatar" href="#/account" title="الملف الشخصي" aria-label="الملف الشخصي"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#d9dce3"/><circle cx="20" cy="14" r="7" fill="#737985"/><path d="M7 36c1.5-8 6.2-12 13-12s11.5 4 13 12" fill="#737985"/></svg></a><button id="lang" aria-label="language">EN</button>
 </header>
 <main id="app"></main>
 </div>
@@ -243,7 +243,7 @@ function accountPage(){
   const name=localStorage.getItem('nx_student_name')||'';
   DATA.courses.forEach(co=>{if(!Array.isArray(certHistory[co.id])&&certs[co.id])certHistory[co.id]=[certs[co.id]]});sv('nx_cert_history',certHistory);
   const all=DATA.courses.flatMap(co=>(certHistory[co.id]||[]).map(c=>({c,co}))).sort((a,b)=>(b.c.date||'').localeCompare(a.c.date||''));
-  let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><h1>👤 حسابي</h1>
+  let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><div class="row" style="justify-content:space-between;align-items:center"><h1>👤 حسابي</h1><a class="btn" href="#/certs" title="شهاداتي / My certificates">🏆 شهاداتي</a></div>
     <section class="card" style="margin-bottom:18px"><h2 style="margin-top:0">البيانات الشخصية</h2><label for="accountName">الاسم الثلاثي</label>
     <input id="accountName" type="text" maxlength="90" value="${esc(name)}" placeholder="اكتب اسمك الثلاثي" style="direction:rtl;text-align:right">
     <div id="accountMessage" class="mut" aria-live="polite" style="margin-top:8px"></div><div class="row"><button class="pri" id="saveAccountName" type="button">حفظ الاسم</button></div>
