@@ -108,11 +108,10 @@ function coursePage(id){
 function lessonPage(id){
   const l=DATA.lessons.find(x=>x.id===id);if(!l)return home();const c=course(l.c);const ls=lessonsOf(l.c);const i=ls.indexOf(l);const v=vidOf(l);
   let h=`<div class="crumb"><a href="#/">${t('home')}</a> › <a href="#/c/${c.id}">${esc(L(c,'t'))}</a></div><h1>${esc(L(l,'t'))}</h1><div class="mut">${esc(L(l,'m'))} · ${i+1} ${t('from')} ${ls.length}${l.d?' · '+esc(l.d):''}</div><div style="margin-top:14px">`;
-  if(v){h+=`<div class="vid"><iframe src="https://www.youtube.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1${v.s?'&start='+v.s:''}" title="${esc(L(l,'t'))}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  if(v){h+=`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1${v.s?'&start='+v.s:''}" title="${esc(L(l,'t'))}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
    <div class="row">${v.own?`<button id="rst">${t('reset')}</button><span class="tag">${t('own')}</span>`:''}</div>`;
    if(location.protocol==='file:')h+=`<p class="mut">⚠ ${t('file')}</p>`}
-  else{const q=encodeURIComponent((lang==='ar'?l.ta+' شرح '+c.ta+' '+(l.ba||''):' '+l.te+' '+c.te+' tutorial '+(l.be||'')));
-   h+=`<div class="box"><p>${t('noVid')}</p><a class="btn pri" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">🔎 ${t('search')}</a><p class="mut" style="margin-top:16px">${t('paste')}</p><input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..."><div class="row" style="justify-content:center"><button id="sv" class="pri">${t('save')}</button></div><div id="err" class="mut"></div></div>`}
+  else{h+=`<div class="box"><p>${lang==='ar'?'هذا الدرس قيد تجهيز فيديو يعمل داخل المنصة. لن نوجّهك إلى موقع خارجي.':'An in-platform video is being prepared for this lesson. We will not send you to an external site.'}</p></div>`}
   h+=`</div><p>${esc(L(l,'b'))}</p><div class="row"><button id="dn" class="${done.has(l.id)?'':'pri'}">${done.has(l.id)?'↩ '+t('undo'):'✓ '+t('markDone')}</button>`;
   if(ls[i-1])h+=`<a class="btn" href="#/l/${ls[i-1].id}">${lang==='ar'?'→':'←'} ${t('prev')}</a>`;
   if(ls[i+1])h+=`<a class="btn" href="#/l/${ls[i+1].id}">${t('next')} ${lang==='ar'?'←':'→'}</a>`;
