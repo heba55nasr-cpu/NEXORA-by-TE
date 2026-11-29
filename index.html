@@ -84,6 +84,13 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 .nxa-login h2{text-align:center;margin:0 0 8px}.nxa-login p{text-align:center;color:#b9acd5}
 .nxa-close{background:transparent!important;font-size:1.3rem;padding:5px 11px!important}
 @media(max-width:600px){#nxAdminOverlay{padding:7px}.nxa-wrap{padding:12px;border-radius:15px}.nxa-table{font-size:.78rem}.nxa-table th,.nxa-table td{padding:8px 5px}}
+
+/* NEXORA discreet admin shortcut */
+.nxa-fab{position:fixed;right:18px;bottom:18px;z-index:999;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(196,181,253,.42);background:#302344;color:#e9ddff;box-shadow:0 5px 20px #0008;opacity:.78;cursor:pointer;padding:0;font-size:19px;transition:opacity .2s,transform .2s}
+.nxa-fab:hover,.nxa-fab:focus-visible{opacity:1;transform:scale(1.06);outline:2px solid #bda2f6;outline-offset:3px}
+.nxa-fab svg{width:19px;height:19px}
+@media(max-width:600px){.nxa-fab{right:14px;bottom:14px;width:42px;height:42px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Amiri:wght@700&display=swap" rel="stylesheet"></head>
 <body>
@@ -242,6 +249,39 @@ startExperience();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 
+
+<button id="nxaFab" class="nxa-fab" type="button" aria-label="دخول الإدارة" title="دخول الإدارة">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10V7a7 7 0 0 1 14 0v3"/><rect x="3.5" y="10" width="17" height="11" rx="2.5"/><path d="M12 14v3"/></svg>
+</button>
+<section id="nxAdminOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="لوحة إدارة NEXORA">
+  <div class="nxa-wrap">
+    <div id="nxaLogin" class="nxa-login">
+      <button id="nxaCancel" class="nxa-close" type="button" aria-label="إغلاق">×</button>
+      <h2>إدارة NEXORA</h2>
+      <p>دخول خاص بصاحبة المنصة</p>
+      <label for="nxaCode">رمز الإدارة السري</label>
+      <input id="nxaCode" class="nxa-input" type="password" autocomplete="current-password" placeholder="اكتبي الرمز السري">
+      <div id="nxaLoginError" class="nxa-error" role="alert" aria-live="polite"></div>
+      <button id="nxaLoginBtn" class="nxa-action primary" type="button" style="width:100%">دخول لوحة التحكم</button>
+    </div>
+    <div id="nxaDashboard" hidden>
+      <div class="nxa-head">
+        <h2>NEXORA · لوحة الإدارة</h2><span class="sp"></span>
+        <button id="nxaRefresh" class="nxa-action" type="button">تحديث</button>
+        <button id="nxaLogout" class="nxa-action" type="button">خروج</button>
+        <button id="nxaClose" class="nxa-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <nav class="nxa-tabs" aria-label="أقسام لوحة الإدارة">
+        <button type="button" data-tab="overview" class="active">نظرة عامة</button>
+        <button type="button" data-tab="courses">الكورسات والدروس</button>
+        <button type="button" data-tab="students">الطلاب</button>
+        <button type="button" data-tab="smart">الإدارة الذكية</button>
+      </nav>
+      <div id="nxaContent" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <script>
 /* NX_ADMIN_PANEL_V1 */
 (()=> {
@@ -326,8 +366,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
  $('nxaLoginBtn').addEventListener('click',loginAdmin);$('nxaCode').addEventListener('keydown',e=>{if(e.key==='Enter')loginAdmin()});
  $('nxaCancel').addEventListener('click',close);$('nxaClose').addEventListener('click',close);$('nxaRefresh').addEventListener('click',loadData);
  $('nxaLogout').addEventListener('click',async()=>{try{if(client)await client.auth.signOut()}catch{}adminReady=false;close()});
- let taps=0,timer=null;const logo=document.querySelector('header .logo');
- if(logo)logo.addEventListener('click',e=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2500);if(taps>=7){e.preventDefault();taps=0;open()}});
+ $('nxaFab').addEventListener('click',open);
  document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='n'){e.preventDefault();open()}if(e.key==='Escape'&&overlay.classList.contains('open'))close()});
  window.NEXORA_ADMIN_OPEN=open;
 })();
