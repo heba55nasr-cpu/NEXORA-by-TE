@@ -1,0 +1,12 @@
+NEXORA – Cybersecurity Course 5 update
+
+Updated lesson video references for the cybersecurity course while preserving the existing course structure and exam data.
+
+Important review notes:
+- 19 lesson video references were mapped to topic-relevant public educational videos or roadmap resources.
+- Lesson 20 (Steganography and image analysis) remains on its previous source pending a directly matched Arabic lesson.
+- Some source videos are long-form courses; the app opens at a chapter offset where a relevant chapter was identifiable.
+- Links were selected from public search results, but actual playback inside the deployed NEXORA site has not been tested.
+- The 15-question exam and other courses were left unchanged.
+
+Sources include Brain Spark EN (Arabic-subtitled cybersecurity basics), Anas Education (Arabic cybersecurity/networking overview), Security Jordan (Arabic Linux course), Ahmad Gebril (cybersecurity roadmap), and Elzero Web School (Python introduction).

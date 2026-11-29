@@ -1,0 +1,4 @@
+ NEXORA – Voice Over course 4 update
+20 lessons reviewed. The only blank video field was cur-voice-8 (Articulation / ضبط مخارج الحروف).
+Added YouTube video ID d-OAbvyomBI, a lesson on Arabic articulation points (makharij). The video is a phonetics/Tajweed-oriented resource, so review it for fit with voice-over diction before public release.
+Existing 19 video IDs were preserved. Existing exam/course data were preserved; no claim is made that every video was playback-tested in the deployed site.

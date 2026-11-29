@@ -1,0 +1,5 @@
+NEXORA Graphic Design video update
+Added direct YouTube embeds to all 14 previously empty Graphic Design lessons.
+Sources: 4 The Creatives Adobe Illustrator beginner course (A5grF4szxMc); Adobe Creative Cloud cohesive brand tutorial (Io23AgbJ8Ss); Envato typography poster course (QSNee4z-D-E); existing digital art fundamentals video (c8UJvgurtQM).
+Some long videos are reused at lesson-specific chapter offsets; review playback and chapter relevance on the deployed site before public launch.
+The 15-question Art exam data was preserved unchanged.

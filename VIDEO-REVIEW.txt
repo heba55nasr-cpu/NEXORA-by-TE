@@ -1,0 +1,7 @@
+NEXORA VIDEO REVIEW
+
+Total lessons: 181
+Lessons with existing unique video IDs after duplicate cleanup: 104
+Lessons requiring a selected direct video: 77
+
+Each missing lesson has a topic-specific YouTube search link in VIDEO-REVIEW.html and in the lesson fallback UI. Search results are not confirmed video assignments. Choose a relevant video, check its language and playback, then add its direct YouTube video ID.

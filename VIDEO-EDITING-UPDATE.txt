@@ -1,0 +1,6 @@
+NEXORA – Video Editing course update
+- Filled the 13 previously empty video fields in the 20-lesson Video Editing course.
+- Each lesson links to a direct YouTube video ID and starts at a relevant chapter timestamp where chapter data was available.
+- Sources used: Adobe Video beginner workshop (48Fn-PQILIY), Edit with Panda reel masterclass (Z6K_511J6fs), Zane Hoyer client reels masterclass (TXpXlFdI1B0), and freeCodeCamp DaVinci Resolve course (mgCqndlTWFU).
+- Existing lessons with video links were left unchanged.
+- This is a link assignment based on published chapter descriptions, not an automated live playback test of every embed. Test playback in the deployed site before launch.

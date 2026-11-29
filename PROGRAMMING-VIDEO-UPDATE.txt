@@ -1,0 +1,11 @@
+NEXORA — Programming course video update
+
+The six previously empty Programming lesson video fields have been filled with topic-matched YouTube lessons and chapter offsets:
+13 Modules and packages — freeCodeCamp JavaScript Essentials, ES6 modules chapter.
+15 Error handling and debugging — freeCodeCamp JavaScript Course, Try and Catch chapter.
+16 Databases and SQL basics — freeCodeCamp full-stack course, SQL queries chapter.
+17 Flexbox and responsive layout — freeCodeCamp CSS Flexbox course.
+18 Git version control — freeCodeCamp full-stack course, Git/GitHub basics chapter.
+20 Publishing your project — official GitHub Pages beginner tutorial.
+
+These are curated links based on video titles and published chapter descriptions. They have not been playback-tested inside the deployed NEXORA site; browser/embed restrictions can vary.

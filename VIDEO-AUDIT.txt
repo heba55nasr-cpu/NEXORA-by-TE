@@ -1,0 +1,22 @@
+NEXORA VIDEO AUDIT / VERIFIED TIMESTAMP MAPPING
+
+Total lessons: 181
+Lessons assigned to timestamped course videos in this pass: 38
+Lessons still without a direct video: 39
+
+Verified sources:
+- Python: https://www.youtube.com/watch?v=o3paqBstP9Y (timestamps follow the published chapter list)
+- Cybersecurity roadmap: https://www.youtube.com/watch?v=f_tHtfaZzQ4 (timestamps follow the published chapter list)
+
+Remaining lessons by course:
+- البرمجة: 6
+- الفن الرقمي: 14
+- المونتاج: 13
+- Voice Over – التعليق الصوتي 🎙️: 1
+- اللغة الإنجليزية – English: 2
+- اللغة الصينية (الماندرين): 1
+- اللغة الكورية: 2
+- الأمن السيبراني: 0
+- ICDL – الرخصة الدولية لقيادة الحاسب: 0
+
+Important: these are chapter deep-links into two long-form videos, not unique videos for every lesson. Topic match is based on the published chapter timestamps. Playback should still be smoke-tested in the deployed site.
