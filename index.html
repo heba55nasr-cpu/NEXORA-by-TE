@@ -176,7 +176,7 @@ function newCertNo(){let x;do{x='NX-'+new Date().getFullYear()+'-'+String(Math.f
 function certStatus(id){const p=progress(id);const ps=passes[id];return{n:p.n,t:p.t,lessonsOk:true,passed:!!ps,score:ps?ps.score:null}}
 function tryIssue(id){if(certs[id])return certs[id];const s=certStatus(id);if(s.passed){certs[id]={no:newCertNo(),name:localStorage.getItem('nx_student_name')||'',score:passes[id].score,date:passes[id].date,course:id};sv('nx_certs',certs);return certs[id]}return null}
 function recordPass(id,pc){if(pc<PASS)return;if(!passes[id])passes[id]={score:pc,date:today()};else if(pc>passes[id].score&&!certs[id])passes[id].score=pc;sv('nx_pass',passes);tryIssue(id)}
-function certPanel(id){const c=certs[id];
+function certPanel(id){const c=tryIssue(id)||certs[id];
   if(c)return `<a class="card" href="#/cert/${id}" style="margin-top:14px;border-color:var(--ok)"><b>🏆 ${tc('certReady')}</b><div class="mut">${tc('certView')}</div></a>`;
   const s=certStatus(id);const row=(ok,x)=>`<div class="cstat mut">${ok?'✅':'⬜'} <span>${x}</span></div>`;
   return `<div class="card" style="margin-top:14px"><b>🏆 ${tc('cert')}</b>`+row(s.passed,`${tc('certExam')} (${PASS}%+)${s.score!=null?' · '+s.score+'%':''}`)+`<div class="mut" style="margin-top:6px">${tc('certFree')}</div></div>`}
@@ -229,7 +229,7 @@ async function certPage(id){
   document.getElementById('cPrint').onclick=()=>window.print();
 }
 function certsPage(){
-  const ids=DATA.courses.map(c=>c.id).filter(k=>certs[k]);
+  const ids=DATA.courses.map(c=>c.id).filter(k=>!!(tryIssue(k)||certs[k]));
   let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><h1>🏆 ${tc('myCerts')}</h1>`;
   if(!ids.length)h+=`<div class="box">${tc('none')}</div>`;
   else h+=`<div class="grid">`+ids.map(k=>{const c=certs[k],co=course(k);return `<a class="card" href="#/cert/${k}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`}).join('')+`</div>`;
