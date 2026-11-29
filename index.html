@@ -47,7 +47,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 
 /* NEXORA welcome and student entry */
 #siteShell{display:none}#splash,#loginScreen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#34205d 0%,#160d2b 42%,#090612 100%);text-align:center}
-#splash{animation:splashFade .7s ease 2.25s forwards}#splash .brand-mark{width:clamp(112px,30vw,176px);height:clamp(112px,30vw,176px);object-fit:contain;filter:drop-shadow(0 0 22px #a855f7);animation:markFloat 1.8s ease-in-out infinite}
+#splash{animation:none;opacity:1;visibility:visible;pointer-events:auto}#splash .brand-mark{width:clamp(112px,30vw,176px);height:clamp(112px,30vw,176px);object-fit:contain;filter:drop-shadow(0 0 22px #a855f7);animation:markFloat 1.8s ease-in-out infinite}
 .splash-name{font-size:clamp(2.4rem,10vw,4.3rem);font-weight:900;letter-spacing:.08em;background:linear-gradient(90deg,#e9d5ff,#a855f7,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
 .splash-tag{color:#e9ddff;letter-spacing:.12em;font-size:.9rem}.splash-line{height:3px;width:min(230px,65vw);margin:24px auto 0;background:linear-gradient(90deg,transparent,#c084fc,transparent);animation:lineGlow 1.3s ease-in-out infinite alternate}
 #loginScreen{display:none;z-index:29;background:radial-gradient(ellipse at 50% 25%,#2c1a50 0%,#100a20 55%,#090612 100%)}
@@ -279,7 +279,7 @@ function showLogin(){document.getElementById('splash').style.display='none';docu
 function enterSite(name){localStorage.setItem('nx_student_name',name);document.getElementById('loginScreen').style.display='none';document.getElementById('splash').style.display='none';document.getElementById('siteShell').style.display='block';document.getElementById('studentBadge').textContent=name;render();}
 document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('studentName').value.trim().replace(/\s+/g,' ');const parts=name.split(' ');if(parts.length!==3){document.getElementById('loginError').textContent='من فضلك اكتب الاسم الثلاثي فقط (3 أسماء).';return;}document.getElementById('loginError').textContent='';enterSite(name);});
 document.getElementById('logout').onclick=()=>{localStorage.removeItem('nx_student_name');showLogin();document.getElementById('studentName').value='';};
-function startExperience(){const saved=localStorage.getItem('nx_student_name');if(saved){document.getElementById('splash').style.display='none';enterSite(saved);}else{document.getElementById('loginScreen').style.display='none';setTimeout(showLogin,2600);}}
+function startExperience(){const saved=localStorage.getItem('nx_student_name');document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';setTimeout(()=>{if(saved){enterSite(saved);}else{showLogin();}},5000);}
 setLang= setLang; // retain the selected language preference
 startExperience();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
