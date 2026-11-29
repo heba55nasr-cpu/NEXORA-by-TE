@@ -252,7 +252,7 @@ function accountPage(){
   else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${encodeURIComponent(c.no)}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
   app.innerHTML=h;
   document.getElementById('saveAccountName').onclick=()=>{
-    const value=document.getElementById('accountName').value.trim().replace(/\\s+/g,' ');
+    const value=document.getElementById('accountName').value.trim().replace(/\s+/g,' ');
     const msg=document.getElementById('accountMessage');
     if(value.split(' ').length!==3){msg.textContent='من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).';return;}
     localStorage.setItem('nx_student_name',value);
@@ -260,7 +260,7 @@ function accountPage(){
     msg.textContent='تم حفظ الاسم بنجاح على هذا الموبايل 💜';
   };
 }
-function render(){if(!localStorage.getItem('nx_student_name'))return;const h=location.hash.replace(/^#\\/?/,'').split('/');window.scrollTo(0,0);
+function render(){if(!localStorage.getItem('nx_student_name'))return;const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
   if(h[0]==='c')coursePage(h[1]);else if(h[0]==='l')lessonPage(h[1]);else if(h[0]==='q')quizPage(h[1]);else if(h[0]==='cert')certPage(h[1],h[2]);else if(h[0]==='certs')certsPage();else if(h[0]==='account')accountPage();else home()}
 window.addEventListener('hashchange',render);
 function showLogin(){document.getElementById('splash').style.display='none';document.getElementById('loginScreen').style.display='grid';document.getElementById('siteShell').style.display='none';}
