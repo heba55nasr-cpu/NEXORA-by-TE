@@ -199,7 +199,7 @@ const lessonsOf=id=>{
 };
 const ytId=u=>{u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''};
 const ytStart=u=>{const m=String(u).match(/[?&]t=(\d+)/);return m?+m[1]:0};
-function vidOf(l){const c=custom[l.id];if(c)return{id:c.id,s:c.s,own:1};return l.v?{id:l.v,s:l.s||0,p:l.p||0}:null}
+function vidOf(l){if(l.c==='icdl')return null;const c=custom[l.id];if(c)return{id:c.id,s:c.s,own:1};return l.v?{id:l.v,s:l.s||0,p:l.p||0}:null}
 function setLang(x){lang=x;sv('nx_lang',x);document.documentElement.lang=x;document.documentElement.dir=x==='ar'?'rtl':'ltr';document.getElementById('lang').textContent=x==='ar'?'EN':'ع';render()}
 document.getElementById('lang').onclick=()=>setLang(lang==='ar'?'en':'ar');
 const app=document.getElementById('app');
