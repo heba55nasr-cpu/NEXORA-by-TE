@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08051c"/><stop offset=".52" stop-color="#17104a"/><stop offset="1" stop-color="#061b3e"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8a7ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#25baff"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="800" rx="38" fill="url(#bg)"/>
+<circle cx="920" cy="360" r="260" fill="#6938ff" opacity=".18" filter="url(#shadow)"/>
+<g stroke="#8c63ff" stroke-opacity=".35" fill="none"><path d="M650 140L810 230 1010 150 1090 320 950 500 730 470 650 140Z"/><path d="M810 230L950 500M1010 150L950 500M650 140L730 470"/></g>
+<g fill="#101b4b" stroke="url(#glow)" stroke-width="5">
+ <rect x="680" y="90" width="145" height="115" rx="24"/><rect x="900" y="95" width="145" height="115" rx="24"/><rect x="1010" y="300" width="135" height="115" rx="24"/><rect x="790" y="475" width="145" height="115" rx="24"/>
+</g>
+<g fill="none" stroke="#d7c3ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M720 153h65M752 120v66M940 150h62m-31-31v62"/><path d="M1050 345h55m-27-28v56"/><path d="M830 530h65m-32-32v64"/>
+</g>
+<g fill="#fff" font-family="Arial,sans-serif" font-weight="700"><text x="90" y="280" font-size="190" fill="url(#glow)">IT</text><text x="95" y="365" font-size="62">تكنولوجيا المعلومات</text><text x="98" y="425" font-size="27" fill="#cbbcff" font-weight="400">INFORMATION TECHNOLOGY</text></g>
+<g transform="translate(560 280)">
+ <rect x="0" y="0" width="490" height="300" rx="24" fill="#080d26" stroke="url(#glow)" stroke-width="8"/>
+ <rect x="24" y="24" width="442" height="245" rx="12" fill="#101a43"/>
+ <g fill="#8c6cff"><circle cx="52" cy="53" r="7"/><circle cx="78" cy="53" r="7"/><circle cx="104" cy="53" r="7"/></g>
+ <g stroke="#56c7ff" stroke-width="5" stroke-linecap="round"><path d="M65 100h160M65 135h260M65 170h205M65 205h300"/></g>
+ <path d="M-35 300h560l-42 48H8Z" fill="#31316d" stroke="#9d7aff" stroke-width="6"/>
+</g>
+<g fill="#d9c7ff" font-family="Arial,sans-serif" font-size="28" font-weight="700"><text x="90" y="590">NETWORKS</text><text x="90" y="635">SYSTEMS</text><text x="90" y="680">DATABASES • CLOUD • SECURITY</text></g>
+<rect x="80" y="710" width="330" height="54" rx="27" fill="#6d28d9" opacity=".9"/><text x="245" y="747" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700">FREE IT COURSE</text>
+<g transform="translate(85 75)" fill="none" stroke="url(#glow)" stroke-width="7"><ellipse cx="35" cy="30" rx="53" ry="20" transform="rotate(-35 35 30)"/><ellipse cx="35" cy="30" rx="53" ry="20" transform="rotate(35 35 30)"/><text x="35" y="44" text-anchor="middle" fill="#fff" stroke="none" font-size="48" font-family="Arial" font-weight="bold">N</text></g>
+</svg>
