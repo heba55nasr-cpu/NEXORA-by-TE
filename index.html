@@ -471,7 +471,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
  }
  function renderTab(){
   const d=window.__nxaData||{courses:[],lessons:[],students:[],certificates:[],attempts:[]};
-  const allCourses=adminCourseList(d);\n  const allLessonIds=new Set([...(d.lessons||[]).map(l=>l.id),...DATA.lessons.map(l=>l.id)]);\n  document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const allCourses=adminCourseList(d);
+  const allLessonIds=new Set([...(d.lessons||[]).map(l=>l.id),...DATA.lessons.map(l=>l.id)]);
+  document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='overview'){
    content.innerHTML='<div class="nxa-grid">'+[
     ['الكورسات',allCourses.length],['الدروس',allLessonIds.size],['الطلاب',d.students.length],['الشهادات',d.certificates.length],['محاولات الاختبار',d.attempts.length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
