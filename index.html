@@ -457,31 +457,33 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
   }catch(e){content.innerHTML='<div class="nxa-error">تعذر تحميل البيانات: '+esc(e.message||'خطأ غير معروف')+'</div><p class="nxa-muted">لوحة التحكم لم تحصل على صلاحية قراءة البيانات. سجّلي الخروج ثم ادخلي بالرمز السري مرة أخرى.</p>'}
  }
  function adminCourseList(d){
-  const byId=new Map((d.courses||[]).map(c=>[c.id,c]));
-  window.NEXORA_COURSES.forEach(c=>{
-   const old=byId.get(c.id)||{};
-   byId.set(c.id,{...old,id:c.id,title_ar:old.title_ar||c.ta,title_en:old.title_en||c.te,title:old.title||c.ta,active:old.active!==false});
+  const dbCourses=d.courses||[],used=new Set();
+  const norm=v=>String(v||'').toLowerCase().replace(/[\\s\\W_]+/g,'');
+  return window.NEXORA_COURSES.map(c=>{
+   const ar=norm(c.ta),en=norm(c.te);
+   const matches=dbCourses.filter(x=>!used.has(x.id)&&[x.title,x.title_ar,x.title_en].some(v=>{
+    const n=norm(v);return n&&(n===ar||n===en||(en.length>4&&n.startsWith(en))||(ar.length>4&&n.startsWith(ar)));
+   })).sort((a,b)=>Number(b.active===true)-Number(a.active===true));
+   const old=matches[0]||null;if(old)used.add(old.id);
+   return {...(old||{}),id:old?.id||c.id,catalogId:c.id,title_ar:c.ta,title_en:c.te,title:c.ta,active:old?old.active!==false:true};
   });
-  return [...byId.values()];
  }
- function adminLessonCount(d,id){
-  const ids=new Set([
-   ...(d.lessons||[]).filter(l=>l.course_id===id).map(l=>l.id),
-   ...window.NEXORA_LESSONS.filter(l=>l.c===id).map(l=>l.id)
-  ]);
-  return ids.size;
+ function adminLessonCount(d,course){
+  const local=window.NEXORA_LESSONS.filter(l=>l.c===(course.catalogId||course.id));
+  if(local.length)return local.length;
+  return (d.lessons||[]).filter(l=>l.course_id===course.id).length;
  }
  function renderTab(){
   const d=window.__nxaData||{courses:[],lessons:[],students:[],certificates:[],attempts:[]};
   const allCourses=adminCourseList(d);
-  const allLessonIds=new Set([...(d.lessons||[]).map(l=>l.id),...window.NEXORA_LESSONS.map(l=>l.id)]);
+  const allLessonIds=new Set(window.NEXORA_LESSONS.map(l=>l.id));
   document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='overview'){
    content.innerHTML='<div class="nxa-grid">'+[
     ['الكورسات',allCourses.length],['الدروس',allLessonIds.size],['الطلاب',d.students.length],['الشهادات',d.certificates.length],['محاولات الاختبار',d.attempts.length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
    ].map(x=>'<div class="nxa-stat"><span class="nxa-muted">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><div class="nxa-card" style="margin-top:14px"><b>مرحبًا بيكي في لوحة NEXORA 💜</b><p class="nxa-muted">من هنا تقدري تتابعي الكورسات والطلاب، وتستخدمي الإدارة الذكية لإضافة المحتوى أو إرسال الإعلانات. كل الكورسات تظل مجانية.</p></div>';
   }else if(tab==='courses'){
-   content.innerHTML='<div class="nxa-card"><b>الكورسات المسجلة</b><div class="nxa-muted">عدد الكورسات: '+allCourses.length+' · الدروس: '+allLessonIds.size+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الكورس</th><th>الدروس</th><th>الحالة</th></tr></thead><tbody>'+allCourses.map(c=>'<tr><td>'+esc(c.title_ar||c.title||c.title_en)+'</td><td>'+adminLessonCount(d,c.id)+'</td><td>'+(c.active?'نشط':'موقوف')+'</td></tr>').join('')+'</tbody></table></div></div><p class="nxa-muted">لإضافة كورس أو تعديل درس أو فيديو، استخدمي تبويب «إدارة ذكية» واكتبي الأمر المطلوب.</p>';
+   content.innerHTML='<div class="nxa-card"><b>الكورسات المسجلة</b><div class="nxa-muted">عدد الكورسات: '+allCourses.length+' · الدروس: '+allLessonIds.size+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الكورس</th><th>الدروس</th><th>الحالة</th></tr></thead><tbody>'+allCourses.map(c=>'<tr><td>'+esc(c.title_ar||c.title||c.title_en)+'</td><td>'+adminLessonCount(d,c)+'</td><td>'+(c.active?'نشط':'موقوف')+'</td></tr>').join('')+'</tbody></table></div></div><p class="nxa-muted">لإضافة كورس أو تعديل درس أو فيديو، استخدمي تبويب «إدارة ذكية» واكتبي الأمر المطلوب.</p>';
   }else if(tab==='students'){
    const certsFor=u=>d.certificates.filter(c=>c.user_id===u.id);
    const coursesFor=u=>{
