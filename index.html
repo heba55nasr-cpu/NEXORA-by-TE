@@ -189,9 +189,20 @@ const lessonsOf=id=>{
    [50,54,'أمن تكنولوجيا المعلومات','IT Security']
   ];
   DATA.lessons=DATA.lessons.filter(l=>l.c!=='icdl');
+  const icdlSources=[
+   {from:1,to:1,id:'G0myQRcX1wY'},
+   {from:2,to:2,id:'fyGtG-NrikQ'},
+   {from:3,to:3,id:'xux1YOc6xxY'},
+   {from:7,to:13,id:'PLmXNh0Z95dfxBaOQvFJ5qWfhomSxorUUn',playlist:true},
+   {from:14,to:23,id:'PLmXNh0Z95dfwz9eS4iCi5OhvJiz-nFl0-',playlist:true},
+   {from:24,to:30,id:'PLmXNh0Z95dfz_RH3yW4wuw0ywsvHuxG6o',playlist:true},
+   {from:31,to:41,id:'PLmXNh0Z95dfzcKmxAJ7T55qQsyXK4gxp-',playlist:true},
+   {from:42,to:49,id:'PLmXNh0Z95dfx4Kc_fzV3MoKWik-MM1MNc',playlist:true}
+  ];
   ICDL_TITLES.forEach((title,i)=>{
    const n=i+1,m=modules.find(x=>n>=x[0]&&n<=x[1]);
-   DATA.lessons.push({id:'icdl-'+n,c:'icdl',o:n,ma:m[2],me:m[3],ta:title,te:title,ba:'درس من كورس ICDL المجاني. شاهد الشرح داخل مشغّل NEXORA ثم انتقل للدرس التالي.',be:'Free ICDL lesson. Watch inside the NEXORA lesson viewer, then continue to the next lesson.',d:'',v:'provider'});
+   const src=icdlSources.find(x=>n>=x.from&&n<=x.to);
+   DATA.lessons.push({id:'icdl-'+n,c:'icdl',o:n,ma:m[2],me:m[3],ta:title,te:title,ba:'درس من كورس ICDL المجاني. شاهد الشرح داخل مشغّل NEXORA ثم انتقل للدرس التالي.',be:'Free ICDL lesson. Watch inside the NEXORA lesson viewer, then continue to the next lesson.',d:'',...(src?{v:src.id,...(src.playlist?{p:1}:{})}:{})});
   });
   window.__nexoraIcdl54=true;
  }
@@ -227,7 +238,7 @@ function lessonPage(id){
   if(ls[i+1])h+=`<a class="btn" href="#/l/${ls[i+1].id}">${t('next')} ${lang==='ar'?'←':'→'}</a>`;
   h+=`</div>`;app.innerHTML=h;
   document.getElementById('dn').onclick=()=>{done.has(l.id)?done.delete(l.id):done.add(l.id);sv('nx_done',[...done]);tryIssue(l.c);lessonPage(id)};
-  const watch=document.getElementById('watchVideo');if(watch)watch.onclick=()=>{const mount=document.getElementById('videoMount');const frame=document.createElement('iframe');const playerHost=c.id==='icdl'?'https://www.youtube.com':'https://www.youtube-nocookie.com';const playerOrigin=location.origin;frame.src=v.p?playerHost+'/embed/videoseries?list='+encodeURIComponent(v.id)+'&autoplay=1&rel=0&modestbranding=1&playsinline=1&origin='+encodeURIComponent(playerOrigin):playerHost+'/embed/'+encodeURIComponent(v.id)+'?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(playerOrigin)+(v.s?'&start='+v.s:'');frame.title=L(l,'t');frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='origin';mount.replaceChildren(frame);mount.style.display='block';document.getElementById('videoGate').remove()};
+  const watch=document.getElementById('watchVideo');if(watch)watch.onclick=()=>{const mount=document.getElementById('videoMount');const frame=document.createElement('iframe');const playerHost='https://www.youtube.com';const playerOrigin=location.origin;frame.src=v.p?playerHost+'/embed/videoseries?list='+encodeURIComponent(v.id)+'&autoplay=1&rel=0&modestbranding=1&playsinline=1&origin='+encodeURIComponent(playerOrigin):playerHost+'/embed/'+encodeURIComponent(v.id)+'?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(playerOrigin)+(v.s?'&start='+v.s:'');frame.title=L(l,'t');frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.loading='eager';mount.replaceChildren(frame);mount.style.display='block';document.getElementById('videoGate').remove()};
   const r=document.getElementById('rst');if(r)r.onclick=()=>{delete custom[l.id];sv('nx_custom',custom);lessonPage(id)};
   const s=document.getElementById('sv');if(s)s.onclick=()=>{const u=document.getElementById('url').value,x=ytId(u);if(!x){document.getElementById('err').textContent=t('bad');return}custom[l.id]={id:x,s:ytStart(u)};sv('nx_custom',custom);lessonPage(id)};
 }
