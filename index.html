@@ -454,15 +454,30 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
    renderTab();
   }catch(e){content.innerHTML='<div class="nxa-error">تعذر تحميل البيانات: '+esc(e.message||'خطأ غير معروف')+'</div><p class="nxa-muted">لوحة التحكم لم تحصل على صلاحية قراءة البيانات. سجّلي الخروج ثم ادخلي بالرمز السري مرة أخرى.</p>'}
  }
+ function adminCourseList(d){
+  const byId=new Map((d.courses||[]).map(c=>[c.id,c]));
+  DATA.courses.forEach(c=>{
+   const old=byId.get(c.id)||{};
+   byId.set(c.id,{...old,id:c.id,title_ar:old.title_ar||c.ta,title_en:old.title_en||c.te,title:old.title||c.ta,active:old.active!==false});
+  });
+  return [...byId.values()];
+ }
+ function adminLessonCount(d,id){
+  const ids=new Set([
+   ...(d.lessons||[]).filter(l=>l.course_id===id).map(l=>l.id),
+   ...DATA.lessons.filter(l=>l.c===id).map(l=>l.id)
+  ]);
+  return ids.size;
+ }
  function renderTab(){
   const d=window.__nxaData||{courses:[],lessons:[],students:[],certificates:[],attempts:[]};
-  document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const allCourses=adminCourseList(d);\n  const allLessonIds=new Set([...(d.lessons||[]).map(l=>l.id),...DATA.lessons.map(l=>l.id)]);\n  document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='overview'){
    content.innerHTML='<div class="nxa-grid">'+[
-    ['الكورسات',d.courses.length],['الدروس',d.lessons.length],['الطلاب',d.students.length],['الشهادات',d.certificates.length],['محاولات الاختبار',d.attempts.length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
+    ['الكورسات',allCourses.length],['الدروس',allLessonIds.size],['الطلاب',d.students.length],['الشهادات',d.certificates.length],['محاولات الاختبار',d.attempts.length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
    ].map(x=>'<div class="nxa-stat"><span class="nxa-muted">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><div class="nxa-card" style="margin-top:14px"><b>مرحبًا بيكي في لوحة NEXORA 💜</b><p class="nxa-muted">من هنا تقدري تتابعي الكورسات والطلاب، وتستخدمي الإدارة الذكية لإضافة المحتوى أو إرسال الإعلانات. كل الكورسات تظل مجانية.</p></div>';
   }else if(tab==='courses'){
-   content.innerHTML='<div class="nxa-card"><b>الكورسات المسجلة</b><div class="nxa-muted">عدد الكورسات: '+d.courses.length+' · الدروس: '+d.lessons.length+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الكورس</th><th>الدروس</th><th>الحالة</th></tr></thead><tbody>'+d.courses.map(c=>'<tr><td>'+esc(c.title_ar||c.title||c.title_en)+'</td><td>'+d.lessons.filter(l=>l.course_id===c.id).length+'</td><td>'+(c.active?'نشط':'موقوف')+'</td></tr>').join('')+'</tbody></table></div></div><p class="nxa-muted">لإضافة كورس أو تعديل درس أو فيديو، استخدمي تبويب «إدارة ذكية» واكتبي الأمر المطلوب.</p>';
+   content.innerHTML='<div class="nxa-card"><b>الكورسات المسجلة</b><div class="nxa-muted">عدد الكورسات: '+allCourses.length+' · الدروس: '+allLessonIds.size+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الكورس</th><th>الدروس</th><th>الحالة</th></tr></thead><tbody>'+allCourses.map(c=>'<tr><td>'+esc(c.title_ar||c.title||c.title_en)+'</td><td>'+adminLessonCount(d,c.id)+'</td><td>'+(c.active?'نشط':'موقوف')+'</td></tr>').join('')+'</tbody></table></div></div><p class="nxa-muted">لإضافة كورس أو تعديل درس أو فيديو، استخدمي تبويب «إدارة ذكية» واكتبي الأمر المطلوب.</p>';
   }else if(tab==='students'){
    const certsFor=u=>d.certificates.filter(c=>c.user_id===u.id);
    const coursesFor=u=>{
@@ -473,10 +488,12 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
      ...d.certificates.filter(x=>x.user_id===u.id).map(x=>x.course_id)
     ]);
     return [...ids].map(id=>{
-     const co=d.courses.find(c=>c.id===id);if(!co)return null;
+     const co=allCourses.find(c=>c.id===id);if(!co)return null;
      const ls=d.lessons.filter(l=>l.course_id===id);
-     const doneIds=new Set(d.progress.filter(p=>p.user_id===u.id&&p.completed&&ls.some(l=>l.id===p.lesson_id)).map(p=>p.lesson_id));
-     const total=ls.length,done=doneIds.size,pct=total?Math.round(done/total*100):0;
+     const localLs=DATA.lessons.filter(l=>l.c===id);
+     const lessonRows=ls.length?ls:localLs;
+     const doneIds=new Set(d.progress.filter(p=>p.user_id===u.id&&p.completed&&lessonRows.some(l=>l.id===p.lesson_id)).map(p=>p.lesson_id));
+     const total=lessonRows.length,done=doneIds.size,pct=total?Math.round(done/total*100):0;
      const latest=d.progress.filter(p=>p.user_id===u.id&&ls.some(l=>l.id===p.lesson_id)).map(p=>p.updated_at).filter(Boolean).sort().pop();
      const cc=d.certificates.filter(c=>c.user_id===u.id&&c.course_id===id&&c.status==='valid');
      return {co,total,done,pct,latest,certs:cc};
