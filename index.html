@@ -459,10 +459,13 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
   const norm=v=>String(v||'').toLowerCase().replace(/[\\s\\W_]+/g,'');
   return window.NEXORA_COURSES.map(c=>{
    const ar=norm(c.ta),en=norm(c.te);
-   const matches=dbCourses.filter(x=>!used.has(x.id)&&[x.title,x.title_ar,x.title_en].some(v=>{
+   // Prefer the stable front-end course ID mapped to the database slug.
+   // Titles can differ across languages or historical course naming.
+   const slugMatch=dbCourses.find(x=>x.slug===c.id&&!used.has(x.id));
+   const matches=slugMatch?[]:dbCourses.filter(x=>!used.has(x.id)&&[x.title,x.title_ar,x.title_en].some(v=>{
     const n=norm(v);return n&&(n===ar||n===en||(en.length>4&&n.startsWith(en))||(ar.length>4&&n.startsWith(ar)));
    })).sort((a,b)=>Number(b.active===true)-Number(a.active===true));
-   const old=matches[0]||null;if(old)used.add(old.id);
+   const old=slugMatch||matches[0]||null;if(old)used.add(old.id);
    return {...(old||{}),id:old?.id||c.id,catalogId:c.id,title_ar:c.ta,title_en:c.te,title:c.ta,active:old?old.active!==false:true};
   });
  }
