@@ -17,7 +17,7 @@ This review documents the current Auth/RLS/RPC state. The separate content-sync 
 - The `on_auth_user_created` trigger invokes `handle_new_user()`, which creates a profile using `raw_user_meta_data.full_name` and optionally `age`, then creates admin and student notifications.
 - Do not convert existing localStorage users to Supabase users by matching names. A display name is not a reliable identity key. The import needs an authenticated user, an explicit confirmation, and conflict handling.
 
-### 2. Course access is partly staged; payment code is still present
+### 2. All current courses are active and free; legacy payment code remains
 
 - `has_course_access(p_course)` allows admins, or active profiles when the course is active and either `price_egp = 0` or the user has an enrollment.
 - All 14 canonical current-course rows now have `price_egp = 0` and `active = true`. All 14 can use the free-access path for active authenticated profiles.
