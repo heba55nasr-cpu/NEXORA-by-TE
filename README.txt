@@ -28,6 +28,7 @@
 
 - [Foundation audit](docs/NEXORA-2-FOUNDATION-AUDIT.md): current architecture and safety boundary.
 - [14-course catalog mapping](docs/NEXORA-COURSE-CATALOG-MAPPING.md): canonical UUIDs, synchronized content counts, free access, and preserved legacy rows.
+- [Six-course content synchronization](docs/NEXORA-CONTENT-SYNC-2026-12-09.md): imported lessons, playlist/video resources, bilingual quizzes, and verification results.
 - [Auth, RLS, and certificate review](docs/NEXORA-AUTH-RLS-CERTIFICATE-REVIEW.md): student identity, course access, quiz rules, certificate issuance, public verification, and policy findings.
 
 These documents describe the development work and the current backend state. Supabase course/content data has been updated; production website code remains unchanged.
