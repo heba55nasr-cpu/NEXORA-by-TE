@@ -16,8 +16,8 @@ Production branch: main (left unchanged)
 - Project ref: `rnsqlxytnduplhyknopm` (project status ACTIVE_HEALTHY).
 - Existing public tables include profiles, courses, lessons, lesson_videos, enrollments, lesson_progress, quiz_questions, quiz_answers, quiz_attempts, certificates, notifications, admin tables, and payment-related tables.
 - RLS is enabled on the inspected public tables.
-- The database course catalog currently contains 10 rows, not 14, and does not yet map cleanly to the 14 front-end catalog entries. Some titles/rows are legacy or inactive (including separate Graphic Design and Python records). Do not seed duplicates automatically.
-- Existing lesson_progress, enrollments, and certificates tables reference Supabase Auth user IDs. lesson_progress currently has zero rows in the inspected database; quiz_attempts has existing rows; certificates currently has zero rows.
+- After the staging update, the database has 16 course rows: 14 canonical rows matching all current front-end IDs, plus two inactive legacy rows (`design` and `python`). Eight current courses are active; six new rows are staged inactive until their lesson/question content is synchronized. All 14 canonical current-course rows have `price_egp = 0`; the two legacy rows were left unchanged.
+- Existing lesson_progress, enrollments, and certificates tables reference Supabase Auth user IDs. Current counts: lesson_progress 0, enrollments 0, quiz_attempts 11, certificates 0, profiles 9, and payments 0. No student or quiz-attempt rows were modified.
 - Existing admin Edge Functions: nexora-admin-login, nexora-grade-quiz, nexora-ai-admin.
 
 ## Security review findings
@@ -40,7 +40,9 @@ Production branch: main (left unchanged)
 - Added the canonical course mapping and the Auth/RLS/certificate review documents.
 - Updated `index.html` in this branch so the admin dashboard maps front-end courses to database records by exact `slug` first, retaining the previous title-based fallback. This addresses naming differences such as front-end `art` / “Digital Art” versus database slug `art` / “Graphic Design”.
 - Re-fetched the updated source and verified the slug-first mapping and title fallback are present. A full browser/mobile regression test has not yet been run.
+- Updated `price_egp` to zero for the eight existing canonical current-course rows.
+- Inserted six missing canonical course rows (`icdl`, `it`, `japanese`, `ai`, `software-testing`, `product-management`) with price zero and `active = false` pending lesson/question synchronization. Unique slug constraint was verified before insertion.
 
 ## Change boundary
 
-All changes remain on `nexora-2-foundation`. Production `main`, the live GitHub Pages site, Supabase schema/data, student records, Auth settings, and Edge Functions were not changed.
+All GitHub changes remain on `nexora-2-foundation`. The live GitHub Pages site and production `main` are unchanged. Supabase course rows/prices were updated as listed above; student records, quiz attempts, Auth settings, RLS policies, and Edge Functions were not changed.
