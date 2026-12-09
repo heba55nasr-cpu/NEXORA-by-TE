@@ -62,7 +62,7 @@ The current `DATA.lessons` array contains 306 entries. The ICDL course has a run
 | `software-testing` | 19 |
 | `product-management` | 20 |
 
-The eight existing exact slug matches account for 171 lessons in both the front end and database. The two inactive legacy database rows (`design` and `python`) account for the remaining 40 database lessons. The six new canonical rows have been created but remain empty/inactive until their 152 runtime lessons and associated quiz content are synchronized.
+The eight existing exact slug matches account for 171 lessons in both the front end and database. The two inactive legacy database rows (`design` and `python`) account for the remaining 40 database lessons. The six new canonical rows have been created but remain empty/inactive until their 182 runtime lessons and associated quiz content are synchronized.
 
 ## Legacy rows — preserve, do not auto-merge
 
