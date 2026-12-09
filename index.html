@@ -373,6 +373,21 @@ window.addEventListener('hashchange',render);
 const NX_AUTH_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_AUTH_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
 let nxStudentAuth=null,nxAuthMode='login',nxLegacyMode=false;
+function showLogin(){
+ document.getElementById('splash').style.display='none';
+ document.getElementById('siteShell').style.display='none';
+ document.getElementById('loginScreen').style.display='grid';
+}
+function enterSite(name){
+ const clean=nxNormalizeName(name);
+ if(!nxValidName(clean)){showLogin();return;}
+ localStorage.setItem('nx_student_name',clean);
+ document.getElementById('splash').style.display='none';
+ document.getElementById('loginScreen').style.display='none';
+ document.getElementById('siteShell').style.display='block';
+ document.getElementById('studentBadge').textContent=clean;
+ render();
+}
 function nxStudentClient(){
  if(!window.supabase?.createClient)throw new Error('تعذر تحميل خدمة تسجيل الدخول.');
  if(!nxStudentAuth)nxStudentAuth=window.supabase.createClient(NX_AUTH_URL,NX_AUTH_KEY,{auth:{storageKey:'nexora-student-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -467,24 +482,31 @@ async function logoutStudent(){
 document.getElementById('accountLogout')?.addEventListener('click',logoutStudent);
 async function startExperience(){
  document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';
- setTimeout(async()=>{
-  try{
-   const {data:{session},error}=await nxStudentClient().auth.getSession();if(error)throw error;
-   if(session?.user){
-    const {data:profile}=await nxStudentClient().from('profiles').select('full_name,username').eq('id',session.user.id).maybeSingle();
-    const name=nxNormalizeName(profile?.full_name||session.user.user_metadata?.full_name||localStorage.getItem('nx_student_name'));
-    if(nxValidName(name)){
-     localStorage.setItem('nx_student_name',name);
-     if(session.user.is_anonymous===true){
-      nxLegacyMode=true;document.getElementById('studentName').value=name;
-      showLogin();nxRenderAuthMode();return;
-     }
-     enterSite(name);return;
+ // Never let a slow auth/session request trap the visitor on the splash screen.
+ const fallback=setTimeout(()=>{showLogin();nxRenderAuthMode();},5000);
+ try{
+  const result=await Promise.race([
+   nxStudentClient().auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Session restore timeout')),9000))
+  ]);
+  const session=result?.data?.session,error=result?.error;if(error)throw error;
+  if(session?.user){
+   const profileResult=await Promise.race([
+    nxStudentClient().from('profiles').select('full_name,username').eq('id',session.user.id).maybeSingle(),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Profile restore timeout')),5000))
+   ]);
+   const name=nxNormalizeName(profileResult?.data?.full_name||session.user.user_metadata?.full_name||localStorage.getItem('nx_student_name'));
+   if(nxValidName(name)){
+    if(session.user.is_anonymous===true){
+     nxLegacyMode=true;document.getElementById('studentName').value=name;
+     showLogin();nxRenderAuthMode();return;
     }
+    enterSite(name);return;
    }
-   showLogin();nxRenderAuthMode();
-  }catch(e){console.warn('Student session restore failed',e);showLogin();nxRenderAuthMode();}
- },5000);
+  }
+  showLogin();nxRenderAuthMode();
+ }catch(e){console.warn('Student session restore failed',e);showLogin();nxRenderAuthMode();}
+ finally{clearTimeout(fallback);}
 }
 setLang= setLang; // retain the selected language preference
 startExperience();
