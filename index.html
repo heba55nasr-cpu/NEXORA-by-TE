@@ -372,15 +372,15 @@ function nxStudentClient(){
  if(!nxStudentAuth)nxStudentAuth=window.supabase.createClient(NX_AUTH_URL,NX_AUTH_KEY,{auth:{storageKey:'nexora-student-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  return nxStudentAuth;
 }
-function nxNormalizeName(v){return String(v||'').trim().replace(/\\s+/g,' ')}
+function nxNormalizeName(v){return String(v||'').trim().replace(/\s+/g,' ')}
 function nxValidName(v){return nxNormalizeName(v).split(' ').filter(Boolean).length===3}
 function nxDigits(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
 function nxNormalizePhone(v){
- let p=nxDigits(v).replace(/[\\s().-]/g,'');
+ let p=nxDigits(v).replace(/[\s().-]/g,'');
  if(p.startsWith('0020'))p='+20'+p.slice(4);
  else if(p.startsWith('20')&&!p.startsWith('+'))p='+'+p;
- else if(/^01[0125]\\d{8}$/.test(p))p='+2'+p;
- if(!/^\\+[1-9]\\d{7,14}$/.test(p))throw new Error('اكتبي رقم موبايل صحيحًا مع كود الدولة، مثال: 01012345678.');
+ else if(/^01[0125]\d{8}$/.test(p))p='+2'+p;
+ if(!/^\\+[1-9]\d{7,14}$/.test(p))throw new Error('اكتبي رقم موبايل صحيحًا مع كود الدولة، مثال: 01012345678.');
  return p;
 }
 function nxLoginMessage(v){document.getElementById('loginError').textContent=v||''}
@@ -402,7 +402,7 @@ async function nxSendStudentOtp(){
 async function nxVerifyStudentOtp(){
  const name=nxNormalizeName(document.getElementById('studentName').value),token=nxDigits(document.getElementById('studentOtp').value).trim();
  if(!nxValidName(name)){nxLoginMessage('من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).');return}
- if(!/^\\d{6}$/.test(token)){nxLoginMessage('اكتبي كود التحقق المكوّن من 6 أرقام.');return}
+ if(!/^\d{6}$/.test(token)){nxLoginMessage('اكتبي كود التحقق المكوّن من 6 أرقام.');return}
  const btn=document.getElementById('studentSubmit');btn.disabled=true;btn.textContent='جاري التحقق...';nxLoginMessage('');
  try{
   const {data,error}=await nxStudentClient().auth.verifyOtp({phone:nxPendingPhone,token,type:'sms'});
