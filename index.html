@@ -421,7 +421,7 @@ async function nxSubmitStudentAuth(){
    if(password!==document.getElementById('studentPasswordConfirm').value)throw new Error('كلمتا المرور مش متطابقتين.');
    btn.textContent='جاري تأمين الحساب...';
    const {data:{session},error}=await nxStudentClient().auth.getSession();if(error||!session)throw new Error('انتهت الجلسة القديمة. افتحي الحساب من نفس الجهاز مرة أخرى.');
-   result=await nxCallStudentAccess({action:'upgrade_legacy',password},session.access_token);
+   result=await nxCallStudentAccess({action:'upgrade_legacy',name:document.getElementById('studentName').value,password},session.access_token);
    if(result.username)alert('تم تأمين حسابك القديم بنجاح 💜\nاسم المستخدم الخاص بيكي: '+result.username+'\nاحتفظي بيه لو اسمك اتكرر.');
   }else if(nxAuthMode==='register'){
    const name=nxNormalizeName(document.getElementById('studentName').value);
