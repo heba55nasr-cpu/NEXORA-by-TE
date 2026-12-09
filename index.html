@@ -449,10 +449,33 @@ document.getElementById('accountLogout')?.addEventListener('click',logoutStudent
 async function startExperience(){
  document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';
  setTimeout(async()=>{
-  try{const {data,error}=await nxStudentClient.auth.getSession();if(error)throw error;
+  try{
+   const {data,error}=await nxStudentClient.auth.getSession();
+   if(error)throw error;
    const session=data?.session;
-   if(session){const verified=await nxStudentClient.auth.getUser(session.access_token);if(!verified.error&&verified.data?.user){const meta=verified.data.user.user_metadata||{};const name=meta.full_name||localStorage.getItem('nx_student_name')||'NEXORA Student';const {data:profile}=await nxStudentClient.from('profiles').select('full_name,username').eq('id',verified.data.user.id).maybeSingle();enterSite(profile?.full_name||name,profile?.username||meta.username||localStorage.getItem('nx_student_username')||'');return;}}
-  }catch(err){console.warn('NEXORA session check:',err);}
+   if(session){
+    const user=session.user||{};
+    const meta=user.user_metadata||{};
+    const cachedName=localStorage.getItem('nx_student_name')||'NEXORA Student';
+    const cachedUsername=localStorage.getItem('nx_student_username')||meta.username||'';
+    // Restore the persisted session immediately; profile lookup is optional.
+    enterSite(meta.full_name||cachedName,cachedUsername);
+    if(user.id){
+     nxStudentClient.from('profiles').select('full_name,username').eq('id',user.id).maybeSingle()
+      .then(({data:profile,error:profileError})=>{
+       if(!profileError&&profile){
+        const name=profile.full_name||meta.full_name||cachedName;
+        const username=profile.username||meta.username||cachedUsername;
+        localStorage.setItem('nx_student_name',name);
+        if(username)localStorage.setItem('nx_student_username',username);
+        const badge=document.getElementById('studentBadge');
+        if(badge)badge.textContent=name;
+       }
+      }).catch(err=>console.warn('NEXORA profile restore:',err));
+    }
+    return;
+   }
+  }catch(err){console.warn('NEXORA session restore:',err);}
   showLogin();setAuthMode('login');
  },5000);
 }
