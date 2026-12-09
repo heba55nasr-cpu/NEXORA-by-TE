@@ -356,6 +356,8 @@ function accountPage(){
   if(!all.length)h+=`<div class="box">${tc('none')}</div>`;
   else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${encodeURIComponent(c.no)}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
   app.innerHTML=h;
+  const logoutButton=document.getElementById('accountLogout');
+  if(logoutButton)logoutButton.onclick=logoutStudent;
   (async()=>{try{const {data:{user}}=await nxStudentClient().auth.getUser();if(!user)return;const {data:profile}=await nxStudentClient().from('profiles').select('username').eq('id',user.id).maybeSingle();const el=document.getElementById('accountUsername');if(el)el.textContent=profile?.username?'اسم المستخدم: '+profile.username:'اسم المستخدم غير متاح حاليًا.';}catch(e){const el=document.getElementById('accountUsername');if(el)el.textContent='تعذر تحميل اسم المستخدم.';}})();
   document.getElementById('saveAccountName').onclick=async()=>{
     const value=nxNormalizeName(document.getElementById('accountName').value);
