@@ -367,6 +367,22 @@ window.addEventListener('hashchange',render);
 const NX_AUTH_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_AUTH_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
 let nxStudentAuth=null,nxOtpRequested=false,nxPendingPhone='';
+const NX_PENDING_OTP_KEY='nexora-pending-student-otp';
+function nxSavePendingOtp(name,phone){try{sessionStorage.setItem(NX_PENDING_OTP_KEY,JSON.stringify({name:nxNormalizeName(name),phone,createdAt:Date.now()}));}catch(e){}}
+function nxClearPendingOtp(){try{sessionStorage.removeItem(NX_PENDING_OTP_KEY);}catch(e){}}
+function nxRestorePendingOtp(){
+ try{
+  const pending=JSON.parse(sessionStorage.getItem(NX_PENDING_OTP_KEY)||'null');
+  if(!pending||!nxValidName(pending.name)||!/^\\+[1-9]\\d{7,14}$/.test(pending.phone))return;
+  document.getElementById('studentName').value=pending.name;
+  document.getElementById('studentPhone').value=pending.phone;
+  nxPendingPhone=pending.phone;nxOtpRequested=true;
+  const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;
+  document.getElementById('studentResend').style.display='inline-flex';
+  document.getElementById('studentSubmit').textContent='تحقق وابدأ التعلم';
+  nxLoginMessage('طلب التحقق ما زال محفوظًا في هذه الجلسة. اكتبي الكود الذي وصلك أو اطلبي إرساله مرة أخرى.');
+ }catch(e){}
+}
 function nxStudentClient(){
  if(!window.supabase?.createClient)throw new Error('تعذر تحميل خدمة تسجيل الدخول.');
  if(!nxStudentAuth)nxStudentAuth=window.supabase.createClient(NX_AUTH_URL,NX_AUTH_KEY,{auth:{storageKey:'nexora-student-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -393,7 +409,7 @@ async function nxSendStudentOtp(){
  try{
   const {error}=await nxStudentClient().auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{full_name:name}}});
   if(error)throw error;
-  nxPendingPhone=phone;nxOtpRequested=true;const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;otp.focus();
+  nxPendingPhone=phone;nxOtpRequested=true;nxSavePendingOtp(name,phone);const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;otp.focus();
   btn.textContent='تحقق وابدأ التعلم';document.getElementById('studentResend').style.display='inline-flex';
   nxLoginMessage('بعتنالك كود من 6 أرقام على الموبايل. اكتبيه هنا لإكمال الدخول.');
  }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. تأكدي من إعداد خدمة SMS وحاولي مرة أخرى.')}
@@ -408,7 +424,7 @@ async function nxVerifyStudentOtp(){
   const {data,error}=await nxStudentClient().auth.verifyOtp({phone:nxPendingPhone,token,type:'sms'});
   if(error)throw error;if(!data?.user)throw new Error('تعذر تأكيد الحساب. أعيدي طلب الكود.');
   const {error:profileError}=await nxStudentClient().from('profiles').upsert({id:data.user.id,full_name:name,phone_number:nxPendingPhone},{onConflict:'id'});
-  if(profileError)throw profileError;enterSite(name);
+  if(profileError)throw profileError;nxClearPendingOtp();enterSite(name);
  }catch(e){nxLoginMessage(e.message||'الكود غير صحيح أو انتهت صلاحيته.')}
  finally{btn.disabled=false;btn.textContent='تحقق وابدأ التعلم'}
 }
@@ -422,7 +438,8 @@ function showLogin(){document.getElementById('splash').style.display='none';docu
 function enterSite(name){localStorage.setItem('nx_student_name',name);document.getElementById('loginScreen').style.display='none';document.getElementById('splash').style.display='none';document.getElementById('siteShell').style.display='block';document.getElementById('studentBadge').textContent=name;render();}
 document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();if(nxOtpRequested)nxVerifyStudentOtp();else nxSendStudentOtp();});
 document.getElementById('studentResend').addEventListener('click',()=>nxSendStudentOtp());
-async function logoutStudent(){try{await nxStudentClient().auth.signOut();}catch(e){console.warn('Student sign-out failed',e)}localStorage.removeItem('nx_student_name');nxOtpRequested=false;document.getElementById('studentName').value='';document.getElementById('studentPhone').value='';nxPendingPhone='';document.getElementById('studentOtp').value='';document.getElementById('studentOtp').style.display='none';document.getElementById('studentOtp').required=false;document.getElementById('studentResend').style.display='none';document.getElementById('studentSubmit').textContent='إرسال كود التحقق';showLogin();}
+nxRestorePendingOtp();
+async function logoutStudent(){try{await nxStudentClient().auth.signOut();}catch(e){console.warn('Student sign-out failed',e)}localStorage.removeItem('nx_student_name');nxClearPendingOtp();nxOtpRequested=false;document.getElementById('studentName').value='';document.getElementById('studentPhone').value='';nxPendingPhone='';document.getElementById('studentOtp').value='';document.getElementById('studentOtp').style.display='none';document.getElementById('studentOtp').required=false;document.getElementById('studentResend').style.display='none';document.getElementById('studentSubmit').textContent='إرسال كود التحقق';showLogin();}
 document.getElementById('accountLogout')?.addEventListener('click',logoutStudent);
 async function startExperience(){document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';setTimeout(async()=>{try{const {data:{session},error}=await nxStudentClient().auth.getSession();if(error)throw error;if(session?.user){const {data:profile}=await nxStudentClient().from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();const name=nxNormalizeName(profile?.full_name||session.user.user_metadata?.full_name||localStorage.getItem('nx_student_name'));if(nxValidName(name)){localStorage.setItem('nx_student_name',name);enterSite(name);return;}}showLogin();}catch(e){console.warn('Student session restore failed',e);showLogin();}},5000);}
 setLang= setLang; // retain the selected language preference
