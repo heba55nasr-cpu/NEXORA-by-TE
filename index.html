@@ -390,7 +390,7 @@ function accountPage(){
   const username=localStorage.getItem('nx_student_username')||'';
   DATA.courses.forEach(co=>{if(!Array.isArray(certHistory[co.id])&&certs[co.id])certHistory[co.id]=[certs[co.id]]});sv('nx_cert_history',certHistory);
   const all=DATA.courses.flatMap(co=>(certHistory[co.id]||[]).map(c=>({c,co}))).sort((a,b)=>(b.c.date||'').localeCompare(a.c.date||''));
-  let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><div class="row" style="justify-content:space-between;align-items:center"><h1>👤 حسابي</h1><a class="btn" href="#/certs" title="شهاداتي / My certificates">🏆 شهاداتي</a></div>
+  let h=`<a class="back-home" href="#/" aria-label="العودة للصفحة الرئيسية" title="العودة للصفحة الرئيسية">→</a><div class="row" style="justify-content:space-between;align-items:center"><h1>👤 حسابي</h1><a class="btn" href="#/certs" title="شهاداتي / My certificates">🏆 شهاداتي</a></div>
     <section class="card" style="margin-bottom:18px"><h2 style="margin-top:0">البيانات الشخصية</h2><label for="accountName">الاسم الثلاثي</label>
     <input id="accountName" type="text" maxlength="90" value="${esc(name)}" placeholder="اكتب اسمك الثلاثي" style="direction:rtl;text-align:right">
     <p class="mut" style="margin:8px 0">اسم المستخدم: <strong dir="ltr">${esc(username||'—')}</strong></p>
