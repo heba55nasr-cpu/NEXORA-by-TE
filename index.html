@@ -345,12 +345,13 @@ function accountPage(){
   let h=`<div class="crumb"><a href="#/">${t('home')}</a></div><div class="row" style="justify-content:space-between;align-items:center"><h1>👤 حسابي</h1><a class="btn" href="#/certs" title="شهاداتي / My certificates">🏆 شهاداتي</a></div>
     <section class="card" style="margin-bottom:18px"><h2 style="margin-top:0">البيانات الشخصية</h2><label for="accountName">الاسم الثلاثي</label>
     <input id="accountName" type="text" maxlength="90" value="${esc(name)}" placeholder="اكتب اسمك الثلاثي" style="direction:rtl;text-align:right">
-    <div id="accountMessage" class="mut" aria-live="polite" style="margin-top:8px"></div><div class="row"><button class="pri" id="saveAccountName" type="button">حفظ الاسم</button></div><div class="row" style="margin-top:14px"><button class="btn" id="accountLogout" type="button">تسجيل الخروج</button></div>
-    <p class="mut">الحساب محفوظ على هذا الموبايل والمتصفح فقط. لو مسحت بيانات المتصفح أو استخدمت جهازًا آخر، لن تنتقل بيانات الحساب تلقائيًا.</p></section>
+    <div id="accountUsername" class="mut" style="margin-top:10px">جاري تحميل اسم المستخدم...</div><div id="accountMessage" class="mut" aria-live="polite" style="margin-top:8px"></div><div class="row"><button class="pri" id="saveAccountName" type="button">حفظ الاسم</button></div><div class="row" style="margin-top:14px"><button class="btn" id="accountLogout" type="button">تسجيل الخروج</button></div>
+    <p class="mut">احتفظي باسم المستخدم وكلمة المرور لاستخدام حسابك من جهاز آخر.</p></section>
     <h2>🏆 كل شهاداتي (${all.length})</h2>`;
   if(!all.length)h+=`<div class="box">${tc('none')}</div>`;
   else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${encodeURIComponent(c.no)}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
   app.innerHTML=h;
+  (async()=>{try{const {data:{user}}=await nxStudentClient().auth.getUser();if(!user)return;const {data:profile}=await nxStudentClient().from('profiles').select('username').eq('id',user.id).maybeSingle();const el=document.getElementById('accountUsername');if(el)el.textContent=profile?.username?'اسم المستخدم: '+profile.username:'اسم المستخدم غير متاح حاليًا.';}catch(e){const el=document.getElementById('accountUsername');if(el)el.textContent='تعذر تحميل اسم المستخدم.';}})();
   document.getElementById('saveAccountName').onclick=async()=>{
     const value=nxNormalizeName(document.getElementById('accountName').value);
     const msg=document.getElementById('accountMessage');
