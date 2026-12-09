@@ -380,7 +380,7 @@ function nxNormalizePhone(v){
  if(p.startsWith('0020'))p='+20'+p.slice(4);
  else if(p.startsWith('20')&&!p.startsWith('+'))p='+'+p;
  else if(/^01[0125]\d{8}$/.test(p))p='+2'+p;
- if(!/^\\+[1-9]\d{7,14}$/.test(p))throw new Error('اكتبي رقم موبايل صحيحًا مع كود الدولة، مثال: 01012345678.');
+ if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('اكتبي رقم موبايل صحيحًا مع كود الدولة، مثال: 01012345678.');
  return p;
 }
 function nxLoginMessage(v){document.getElementById('loginError').textContent=v||''}
