@@ -6,7 +6,7 @@ Scope: read-only inspection of current Supabase schema, RLS policies, function g
 
 ## Safety boundary
 
-This review is documentation only. No table schema, RLS policy, function, trigger, Edge Function, auth setting, or student record was changed. The separate canonical course-row and price staging changes are documented in the course catalog mapping report. Production website code remains untouched.
+This review documents the current Auth/RLS/RPC state. The separate content-sync work added two metadata columns to `lesson_videos` and populated canonical course content; no RLS policy, function, trigger, Edge Function, auth setting, or student record was changed. Production website code remains untouched.
 
 ## Findings that affect the next implementation
 
@@ -20,8 +20,8 @@ This review is documentation only. No table schema, RLS policy, function, trigge
 ### 2. Course access is partly staged; payment code is still present
 
 - `has_course_access(p_course)` allows admins, or active profiles when the course is active and either `price_egp = 0` or the user has an enrollment.
-- All 14 canonical current-course rows now have `price_egp = 0`. Eight existing courses remain active; the six newly created course rows are intentionally inactive until lessons and quiz questions are synchronized.
-- Therefore the eight active canonical courses can use the free-access path for active authenticated profiles. The six staged rows remain unavailable through database-backed course access until content is verified and they are activated.
+- All 14 canonical current-course rows now have `price_egp = 0` and `active = true`. All 14 can use the free-access path for active authenticated profiles.
+- The six newly synchronized courses have 182 lessons and 90 answered bilingual questions; playlist and external resource metadata is represented separately. The two legacy rows remain inactive and unchanged.
 - The payments table and payment triggers still exist. `payments_before_insert()` rejects free courses and derives amount from `price_egp`; payment-review logic creates enrollments. These paths need an explicit retirement/disable plan, not an assumption that the current front end has made them harmless.
 - At staging time, the payments and enrollments tables each contained zero rows. No existing student enrollment or payment was changed.
 
@@ -30,8 +30,9 @@ This review is documentation only. No table schema, RLS policy, function, trigge
 - `submit_quiz(p_course, p_answers)`: checks that all lessons marked `ready` are completed; calculates the score against stored answers; passing threshold is **75%**.
 - `submit_course_quiz(p_course, p_answers)`: requires exactly 20 questions; calculates the score against stored answers; passing threshold is **70%**; it also requires every lesson in the course to be completed.
 - Both are `SECURITY DEFINER` and require an authenticated user plus `has_course_access`, but their completion and scoring rules differ.
-- The current front-end question bank has 15 questions for 13 of the 14 current courses and only 10 for AI; it also contains a separate legacy `graphic-design` group that is not a current course ID. The eight existing database course rows each currently have 20 questions.
-- This creates a third mismatch: the front end, existing database question banks, and the two RPCs do not share one exam contract. The historical question banks must not be overwritten. The earlier product requirement was 15 questions per course, so the intended direction should be a consistent 15-question exam (add five AI questions) with one chosen pass threshold and one RPC, after verifying all answer keys.
+- The learner-facing front end now has 15 questions for each of the 14 current courses; five bilingual questions were added to AI. A separate legacy `graphic-design` group remains untouched.
+- The database has 20 questions for each of the eight original canonical courses and 15 for each of the six newly synchronized courses. All imported answer keys and four-option structures were checked.
+- The exam contract is still inconsistent: `submit_course_quiz` requires exactly 20 questions and uses a 70% pass threshold; `submit_quiz` scores all questions currently stored for the course, uses 75%, and requires completion of ready lessons. The front-end currently uses 15 questions and a 60% pass threshold. No RPC has yet been changed. Preserve historical question banks and consolidate to one 15-question RPC only after confirming the intended passing threshold and updating the client call path.
 - This is not safe to expose as two interchangeable client endpoints. Select one canonical exam contract and route every client through it after testing.
 
 ### 4. Certificate issuance currently requires course completion
@@ -41,7 +42,7 @@ Three paths currently participate in issuance:
 - `issue_course_certificate()` is attached to inserts in `quiz_attempts` and only issues when the quiz passed and every lesson in the course is completed.
 - `issue_course_certificate_after_progress()` is attached to completed lesson progress and only issues when all lessons are completed and a passing quiz attempt exists.
 
-The product requirement recorded for NEXORA is to issue the certificate after passing the final exam even if the student has not finished every lesson. Current database logic does not match that requirement. Do not activate database-issued certificates until this rule is deliberately reconciled, with a single authoritative issuance path and retake/history behavior tested.
+The learner-facing front end currently issues a local certificate immediately after the student passes the exam (60% threshold), regardless of lesson completion. The database trigger and RPC paths still require all lessons to be completed, and the RPC thresholds differ. The desired immediate-on-pass behavior is therefore not yet implemented server-side. Retake handling must also revoke or supersede the prior valid certificate and issue a new verifiable record with the updated score/date; this remains pending.
 
 ### 5. Public certificate verification functions need consolidation
 
@@ -64,7 +65,7 @@ The product requirement recorded for NEXORA is to issue the certificate after pa
 ### 7. SECURITY DEFINER review
 
 - `is_admin()` is executable by anon and authenticated users, but it only returns true when `auth.uid()` has an unexpired row in `admin_sessions`. Keep the admin-session authorization check; do not replace it with editable user metadata.
-- `has_course_access()` is executable by authenticated users and reads profile/course/enrollment state under its definer context. It currently includes the legacy paid-price condition noted above.
+- `has_course_access()` is executable by authenticated users and reads profile/course/enrollment state under its definer context. All 14 current canonical rows now have price zero and are active; the two legacy rows remain inactive.
 - `review_payment()` is executable by authenticated users and checks `is_admin()` internally before changing payment status.
 - Quiz submission functions check `auth.uid()` and course access internally.
 - Trigger functions such as `handle_new_user()` and certificate/payment triggers should remain trigger-only; their execute grants and trigger bindings should be reviewed together before any grant changes.
