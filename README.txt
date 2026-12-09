@@ -24,6 +24,14 @@
 - The admin dashboard already connects to the NEXORA Supabase project and reads/writes platform data through existing tables and Edge Functions.
 - The database currently has a catalog that does not yet match the 14-course front-end catalog. Reconcile course IDs and records before enabling student sync or changing live course data.
 
+## Foundation audit documents
+
+- [Foundation audit](docs/NEXORA-2-FOUNDATION-AUDIT.md): current architecture and safety boundary.
+- [14-course catalog mapping](docs/NEXORA-COURSE-CATALOG-MAPPING.md): existing database UUIDs, missing course rows, legacy records, and stale price fields.
+- [Auth, RLS, and certificate review](docs/NEXORA-AUTH-RLS-CERTIFICATE-REVIEW.md): student identity, course access, quiz rules, certificate issuance, public verification, and policy findings.
+
+These documents are read-only audit artifacts. They do not mean that production or the Supabase database has been modified.
+
 ## Running locally
 
 The site is a static front end. Serve the project directory over HTTP (do not open `index.html` directly):
