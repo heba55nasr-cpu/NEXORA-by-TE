@@ -351,13 +351,13 @@ function accountPage(){
   if(!all.length)h+=`<div class="box">${tc('none')}</div>`;
   else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${encodeURIComponent(c.no)}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
   app.innerHTML=h;
-  document.getElementById('saveAccountName').onclick=()=>{
-    const value=document.getElementById('accountName').value.trim().replace(/\s+/g,' ');
+  document.getElementById('saveAccountName').onclick=async()=>{
+    const value=nxNormalizeName(document.getElementById('accountName').value);
     const msg=document.getElementById('accountMessage');
-    if(value.split(' ').length!==3){msg.textContent='من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).';return;}
-    localStorage.setItem('nx_student_name',value);
-    document.getElementById('studentBadge').textContent=value;
-    msg.textContent='تم حفظ الاسم بنجاح على هذا الموبايل 💜';
+    if(!nxValidName(value)){msg.textContent='من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).';return;}
+    msg.textContent='جاري حفظ الاسم...';
+    try{await nxPersistStudentName(value);localStorage.setItem('nx_student_name',value);document.getElementById('studentBadge').textContent=value;msg.textContent='تم حفظ الاسم في حسابك بنجاح 💜';}
+    catch(e){msg.textContent=e.message||'تعذر حفظ الاسم. حاولي مرة أخرى.';}
   };
 }
 function render(){if(!localStorage.getItem('nx_student_name'))return;const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
@@ -365,10 +365,11 @@ function render(){if(!localStorage.getItem('nx_student_name'))return;const h=loc
 window.addEventListener('hashchange',render);
 function showLogin(){document.getElementById('splash').style.display='none';document.getElementById('loginScreen').style.display='grid';document.getElementById('siteShell').style.display='none';}
 function enterSite(name){localStorage.setItem('nx_student_name',name);document.getElementById('loginScreen').style.display='none';document.getElementById('splash').style.display='none';document.getElementById('siteShell').style.display='block';document.getElementById('studentBadge').textContent=name;render();}
-document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('studentName').value.trim().replace(/\s+/g,' ');const parts=name.split(' ');if(parts.length!==3){document.getElementById('loginError').textContent='من فضلك اكتب الاسم الثلاثي فقط (3 أسماء).';return;}document.getElementById('loginError').textContent='';enterSite(name);});
-function logoutStudent(){localStorage.removeItem('nx_student_name');showLogin();document.getElementById('studentName').value='';}
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();if(nxOtpRequested)nxVerifyStudentOtp();else nxSendStudentOtp();});
+document.getElementById('studentResend').addEventListener('click',()=>nxSendStudentOtp());
+async function logoutStudent(){try{await nxStudentClient().auth.signOut();}catch(e){console.warn('Student sign-out failed',e)}localStorage.removeItem('nx_student_name');nxOtpRequested=false;document.getElementById('studentName').value='';document.getElementById('studentEmail').value='';document.getElementById('studentOtp').value='';document.getElementById('studentOtp').style.display='none';document.getElementById('studentOtp').required=false;document.getElementById('studentResend').style.display='none';document.getElementById('studentSubmit').textContent='إرسال كود التحقق';showLogin();}
 document.getElementById('accountLogout')?.addEventListener('click',logoutStudent);
-function startExperience(){const saved=localStorage.getItem('nx_student_name');document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';setTimeout(()=>{if(saved){enterSite(saved);}else{showLogin();}},5000);}
+async function startExperience(){document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';setTimeout(async()=>{try{const {data:{session},error}=await nxStudentClient().auth.getSession();if(error)throw error;if(session?.user){const {data:profile}=await nxStudentClient().from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();const name=nxNormalizeName(profile?.full_name||session.user.user_metadata?.full_name||localStorage.getItem('nx_student_name'));if(nxValidName(name)){localStorage.setItem('nx_student_name',name);enterSite(name);return;}}showLogin();}catch(e){console.warn('Student session restore failed',e);showLogin();}},5000);}
 setLang= setLang; // retain the selected language preference
 startExperience();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
