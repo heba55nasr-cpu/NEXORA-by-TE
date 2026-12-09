@@ -35,8 +35,10 @@ These documents are read-only audit artifacts. They do not mean that production 
 ## Development branch progress
 
 - The admin dashboard course resolver now prefers an exact database `slug` match to the front-end course ID, then falls back to title matching. This fixes naming differences such as `art` / “Digital Art” without merging the legacy `design` row.
-- Source verification confirms the slug-first logic is present. This change is committed only on `nexora-2-foundation`; it is not deployed to the public site.
-- Full browser/mobile regression testing, course-row reconciliation, student Auth, and progress synchronization are still pending.
+- The eight existing canonical course rows now have `price_egp = 0`; six missing canonical rows were created with `price_egp = 0` and `active = false` until their lessons and quiz questions are synchronized. All 14 current course IDs now have a database row.
+- The two inactive legacy rows (`design` and `python`) were preserved. No lesson, quiz question, student, quiz-attempt, policy, or Edge Function data was changed.
+- Source verification confirms the slug-first logic is present. GitHub changes remain on `nexora-2-foundation`; the public site is not deployed with these changes.
+- Full browser/mobile regression testing, lesson/question synchronization, student Auth, and progress synchronization are still pending.
 
 ## Running locally
 
