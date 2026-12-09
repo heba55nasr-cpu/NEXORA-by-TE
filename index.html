@@ -373,7 +373,7 @@ function nxClearPendingOtp(){try{sessionStorage.removeItem(NX_PENDING_OTP_KEY);}
 function nxRestorePendingOtp(){
  try{
   const pending=JSON.parse(sessionStorage.getItem(NX_PENDING_OTP_KEY)||'null');
-  if(!pending||!nxValidName(pending.name)||!/^\\+[1-9]\\d{7,14}$/.test(pending.phone))return;
+  if(!pending||!nxValidName(pending.name)||!/^\+[1-9]\d{7,14}$/.test(pending.phone))return;
   document.getElementById('studentName').value=pending.name;
   document.getElementById('studentPhone').value=pending.phone;
   nxPendingPhone=pending.phone;nxOtpRequested=true;
