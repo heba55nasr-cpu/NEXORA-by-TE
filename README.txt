@@ -1,21 +1,64 @@
-NEXORA - منصة مستقلة (من غير واكا)
+# NEXORA BY TE — Project Notes
 
-التشغيل (لازم من سيرفر، مش بفتح الملف مباشرة، عشان فيديوهات يوتيوب تشتغل):
-  1) على جهازك:   python3 -m http.server 8080   ثم افتح http://localhost:8080
-  2) أو ارفع المجلد كله على أي استضافة ثابتة مجانية: Netlify / Cloudflare Pages / GitHub Pages / Vercel.
-     (مفيش build ولا قاعدة بيانات ولا اشتراك في أي خدمة - ملفات ثابتة بس)
+## Current platform snapshot (9 December 2026)
 
-الداتا: داخل index.html في المتغير DATA (9 كورسات، حسب بيانات النسخة الحالية).
-لتغيير فيديو درس: غيّر قيمة "v" (11 حرف من رابط يوتيوب) و "s" (ثانية البداية) لنفس الدرس.
-أو من جوه المنصة نفسها: افتح الدرس اللي مفيهوش فيديو والصق رابط يوتيوب (بيتحفظ على جهاز الطالب).
-تقدّم الطالب والاختبارات بتتحفظ في المتصفح (localStorage).
+- The current front-end catalog in `index.html` contains **14 courses**.
+- Course catalog (as currently defined in the front end):
+  1. Programming
+  2. Digital Art
+  3. Video Editing
+  4. Voice Over
+  5. English
+  6. Mandarin Chinese
+  7. Korean
+  8. Cyber Security
+  9. ICDL
+  10. Information Technology (IT)
+  11. Japanese
+  12. Artificial Intelligence (AI)
+  13. Software Testing & Quality Assurance
+  14. Digital Product Management
+- All courses are intended to remain free.
+- Student sign-in currently asks for a three-part name and stores it in the browser's `localStorage`; it is **not yet a durable cross-device student account**.
+- Lesson completion, quiz best scores, and certificate history are also stored locally in the browser.
+- The admin dashboard already connects to the NEXORA Supabase project and reads/writes platform data through existing tables and Edge Functions.
+- The database currently has a catalog that does not yet match the 14-course front-end catalog. Reconcile course IDs and records before enabling student sync or changing live course data.
 
+## Running locally
 
-تجربة الدخول: تظهر شاشة بداية متحركة ثم تسجيل دخول بالاسم الثلاثي فقط. الاسم والتقدم محفوظان محلياً في متصفح نفس الجهاز؛ هذه النسخة الثابتة لا توفر حسابات مركزية أو مزامنة بين الأجهزة. يمكن تغيير الاسم من زر خروج.
+The site is a static front end. Serve the project directory over HTTP (do not open `index.html` directly):
 
-الشهادات:
-- الشهادة مجانية وتتصدر تلقائيًا بعد: (1) إكمال كل دروس الكورس + (2) اجتياز الاختبار النهائي بنسبة 60% أو أكثر (الثابت PASS في index.html).
-- بتظهر في صفحة "شهاداتي" (أيقونة 🏆 فوق) وفي صفحة الكورس، ويقدر الطالب يحمّلها PNG أو PDF أو يطبعها.
-- رقم الشهادة فريد، وتاريخ الإصدار = تاريخ النجاح، والاسم من تسجيل الدخول.
-- كل شيء محفوظ في متصفح الطالب (لا يوجد سيرفر)، فلا يوجد تحقق مركزي من الشهادات.
-- ملفات المراجعة القديمة في مجلد notes.
+```bash
+python3 -m http.server 8080
+```
+
+Then open `http://localhost:8080`.
+
+## Data and current behavior
+
+- Course/lesson/question content is defined in `index.html`.
+- Student name: `nx_student_name` in `localStorage`.
+- Lesson completion: `nx_done`.
+- Custom lesson video overrides: `nx_custom`.
+- Quiz scores: `nx_quiz`.
+- Certificate data/history: `nx_certs`, `nx_pass`, and `nx_cert_history`.
+- These browser-local values do not automatically follow a student to another device/browser.
+- Admin data uses Supabase tables including `profiles`, `courses`, `lessons`, `lesson_progress`, `quiz_attempts`, `certificates`, and `enrollments`.
+
+## Foundation work — safety rules
+
+1. Keep the current production site unchanged while foundation work is in progress.
+2. Work on the `nexora-2-foundation` branch first.
+3. A point-in-time copy of the current `index.html` is stored at `backups/2026-12-09/index.html`.
+4. Do not bulk-import browser-local student data into Supabase without a user identity and an explicit, tested migration flow.
+5. Do not enable a new student-authentication flow until the account recovery/sign-in experience and RLS policies have been reviewed.
+6. Preserve all 14 front-end courses and map them to canonical database course IDs; do not create duplicate course rows.
+7. Certificates must be verifiable server-side before being represented as centrally issued certificates.
+
+## Next engineering milestones
+
+- Reconcile the 14 front-end courses with the existing Supabase course catalog.
+- Audit and document RLS policies, admin authorization, and Edge Functions.
+- Design durable student identity and account recovery.
+- Implement migration/sync for lesson progress, quiz attempts, and certificates with conflict handling.
+- Verify the experience on mobile web, then build the Android app against the same backend.
