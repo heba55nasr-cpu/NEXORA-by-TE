@@ -6,7 +6,7 @@ Scope: read-only inspection of current Supabase schema, RLS policies, function g
 
 ## Safety boundary
 
-This review is documentation only. No RLS policy, function, trigger, table, Edge Function, auth setting, or student record was changed. Production remains untouched.
+This review is documentation only. No table schema, RLS policy, function, trigger, Edge Function, auth setting, or student record was changed. The separate canonical course-row and price staging changes are documented in the course catalog mapping report. Production website code remains untouched.
 
 ## Findings that affect the next implementation
 
