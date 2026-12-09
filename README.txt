@@ -32,6 +32,12 @@
 
 These documents are read-only audit artifacts. They do not mean that production or the Supabase database has been modified.
 
+## Development branch progress
+
+- The admin dashboard course resolver now prefers an exact database `slug` match to the front-end course ID, then falls back to title matching. This fixes naming differences such as `art` / “Digital Art” without merging the legacy `design` row.
+- Source verification confirms the slug-first logic is present. This change is committed only on `nexora-2-foundation`; it is not deployed to the public site.
+- Full browser/mobile regression testing, course-row reconciliation, student Auth, and progress synchronization are still pending.
+
 ## Running locally
 
 The site is a static front end. Serve the project directory over HTTP (do not open `index.html` directly):
