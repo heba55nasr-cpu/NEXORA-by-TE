@@ -22,24 +22,25 @@
 - Student sign-in currently asks for a three-part name and stores it in the browser's `localStorage`; it is **not yet a durable cross-device student account**.
 - Lesson completion, quiz best scores, and certificate history are also stored locally in the browser.
 - The admin dashboard already connects to the NEXORA Supabase project and reads/writes platform data through existing tables and Edge Functions.
-- The database currently has a catalog that does not yet match the 14-course front-end catalog. Reconcile course IDs and records before enabling student sync or changing live course data.
+- The Supabase catalog now has 14 canonical current courses, all active and free, plus two preserved inactive legacy rows. Six missing courses have been populated with 182 lessons and 90 bilingual quiz questions.
 
 ## Foundation audit documents
 
 - [Foundation audit](docs/NEXORA-2-FOUNDATION-AUDIT.md): current architecture and safety boundary.
-- [14-course catalog mapping](docs/NEXORA-COURSE-CATALOG-MAPPING.md): existing database UUIDs, missing course rows, legacy records, and stale price fields.
+- [14-course catalog mapping](docs/NEXORA-COURSE-CATALOG-MAPPING.md): canonical UUIDs, synchronized content counts, free access, and preserved legacy rows.
 - [Auth, RLS, and certificate review](docs/NEXORA-AUTH-RLS-CERTIFICATE-REVIEW.md): student identity, course access, quiz rules, certificate issuance, public verification, and policy findings.
 
-These documents are read-only audit artifacts. They do not mean that production or the Supabase database has been modified.
+These documents describe the development work and the current backend state. Supabase course/content data has been updated; production website code remains unchanged.
 
 ## Development branch progress
 
 - The admin dashboard course resolver now prefers an exact database `slug` match to the front-end course ID, then falls back to title matching. This fixes naming differences such as `art` / “Digital Art” without merging the legacy `design` row.
 - The admin lesson inventory now refreshes after ICDL expands to its 54 runtime lessons, so the admin totals do not remain stuck on the seven placeholders.
-- The eight existing canonical course rows now have `price_egp = 0`; six missing canonical rows were created with `price_egp = 0` and `active = false` until their lessons and quiz questions are synchronized. All 14 current course IDs now have a database row.
-- The two inactive legacy rows (`design` and `python`) were preserved. No lesson, quiz question, student, quiz-attempt, policy, or Edge Function data was changed.
+- All 14 canonical current-course rows now have `price_egp = 0` and `active = true`; the two inactive legacy rows (`design` and `python`) were preserved.
+- Synchronized 182 lessons, 90 bilingual questions and answer keys across the six formerly missing courses. Added playlist/source metadata and verified 174 resource records (112 videos and 62 playlists).
+- Added five bilingual AI questions to the learner-facing source so all 14 current courses now have 15 questions.
 - Source verification confirms the slug-first logic is present. GitHub changes remain on `nexora-2-foundation`; the public site is not deployed with these changes.
-- Full browser/mobile regression testing, lesson/question synchronization, student Auth, and progress synchronization are still pending.
+- The live GitHub Pages site and production `main` have not been changed. Full browser/mobile regression testing, student Auth, progress synchronization, and the server-side exam/certificate contract are still pending.
 
 ## Running locally
 
@@ -74,8 +75,8 @@ Then open `http://localhost:8080`.
 
 ## Next engineering milestones
 
-- Reconcile the 14 front-end courses with the existing Supabase course catalog.
-- Audit and document RLS policies, admin authorization, and Edge Functions.
-- Design durable student identity and account recovery.
-- Implement migration/sync for lesson progress, quiz attempts, and certificates with conflict handling.
-- Verify the experience on mobile web, then build the Android app against the same backend.
+- Consolidate the database exam RPCs into one 15-question contract and align server-side certificate issuance/retakes with the learner-facing behavior.
+- Implement durable student identity and account recovery without identifying students by display name.
+- Synchronize lesson progress, quiz attempts, and certificate history across devices with explicit student consent.
+- Connect the learner-facing UI to the canonical Supabase content after browser/mobile regression tests.
+- Build the Android app against the same backend.
