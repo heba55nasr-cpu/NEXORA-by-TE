@@ -1,0 +1,37 @@
+# NEXORA 2.0 — Foundation Audit
+Date: 2026-12-09
+Branch: nexora-2-foundation
+Production branch: main (left unchanged)
+
+## Verified front-end facts
+- `index.html` is 573,191 characters at the inspected revision.
+- The front-end `DATA.courses` catalog contains 14 entries:
+  programming, art, editing, voice, english, chinese, korean, cyber, icdl, it, japanese, ai, software-testing, product-management.
+- Student login currently validates a three-part name and stores it in `localStorage` as `nx_student_name`.
+- Lesson completion uses `nx_done`; custom lesson video overrides use `nx_custom`; quiz scores use `nx_quiz`; certificates use `nx_certs`, `nx_pass`, and `nx_cert_history`.
+- The browser-local student state is not synchronized to a durable student account.
+- The admin panel uses Supabase JS, anonymous auth for the admin-door flow, and the `nexora-admin-login` Edge Function.
+
+## Verified Supabase facts
+- Project ref: `rnsqlxytnduplhyknopm` (project status ACTIVE_HEALTHY).
+- Existing public tables include profiles, courses, lessons, lesson_videos, enrollments, lesson_progress, quiz_questions, quiz_answers, quiz_attempts, certificates, notifications, admin tables, and payment-related tables.
+- RLS is enabled on the inspected public tables.
+- The database course catalog currently contains 10 rows, not 14, and does not yet map cleanly to the 14 front-end catalog entries. Some titles/rows are legacy or inactive (including separate Graphic Design and Python records). Do not seed duplicates automatically.
+- Existing lesson_progress, enrollments, and certificates tables reference Supabase Auth user IDs. lesson_progress currently has zero rows in the inspected database; quiz_attempts has existing rows; certificates currently has zero rows.
+- Existing admin Edge Functions: nexora-admin-login, nexora-grade-quiz, nexora-ai-admin.
+
+## Security review findings
+- The current student-facing front end does not establish a durable Supabase student identity.
+- The admin panel creates/uses an anonymous Supabase session for its admin verification flow. Do not reuse this mechanism as the student account model without a deliberate identity upgrade/recovery design.
+- Supabase advisors reported warnings involving SECURITY DEFINER functions callable by authenticated users, duplicate indexes, multiple permissive policies, and auth-function evaluation performance. These need function-by-function and policy-by-policy review; do not blanket-revoke or rewrite them because some RPCs may be intentionally called by the app.
+- The admin-login Edge Function uses a server-side secret and service-role key from environment variables; these are not present in the browser source. Keep them server-side.
+
+## Safe next steps
+1. Build a canonical mapping table from all 14 front-end course IDs to existing database course IDs (or approved new rows), preserving course progress and legacy content.
+2. Decide student identity model and account recovery UX before enabling Supabase student sign-in.
+3. Design migration of browser-local progress/certificates with explicit student confirmation and conflict resolution.
+4. Review exact SQL definitions of RLS policies and SECURITY DEFINER functions before any security changes.
+5. Add tests for account lifecycle, cross-device progress sync, quiz grading, certificate issuance/verification, and mobile rendering.
+
+## Change boundary
+This branch contains a point-in-time backup and documentation corrections only. Production `main`, the live site, Supabase schema, student data, and Edge Functions were not changed by this audit.
