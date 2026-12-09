@@ -30,6 +30,8 @@ This review is documentation only. No RLS policy, function, trigger, table, Edge
 - `submit_quiz(p_course, p_answers)`: checks that all lessons marked `ready` are completed; calculates the score against stored answers; passing threshold is **75%**.
 - `submit_course_quiz(p_course, p_answers)`: requires exactly 20 questions; calculates the score against stored answers; passing threshold is **70%**; it also requires every lesson in the course to be completed.
 - Both are `SECURITY DEFINER` and require an authenticated user plus `has_course_access`, but their completion and scoring rules differ.
+- The current front-end question bank has 15 questions for 13 of the 14 current courses and only 10 for AI; it also contains a separate legacy `graphic-design` group that is not a current course ID. The eight existing database course rows each currently have 20 questions.
+- This creates a third mismatch: the front end, existing database question banks, and the two RPCs do not share one exam contract. The historical question banks must not be overwritten. The earlier product requirement was 15 questions per course, so the intended direction should be a consistent 15-question exam (add five AI questions) with one chosen pass threshold and one RPC, after verifying all answer keys.
 - This is not safe to expose as two interchangeable client endpoints. Select one canonical exam contract and route every client through it after testing.
 
 ### 4. Certificate issuance currently requires course completion
