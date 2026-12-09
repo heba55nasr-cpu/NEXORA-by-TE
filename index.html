@@ -387,7 +387,7 @@ async function nxSendStudentOtp(){
   btn.textContent='تحقق وابدأ التعلم';document.getElementById('studentResend').style.display='inline-flex';
   nxLoginMessage('بعتنالك كود من 6 أرقام على الإيميل. اكتبيه هنا لإكمال الدخول.');
  }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. حاولي مرة أخرى.')}
- finally{btn.disabled=false}
+ finally{btn.disabled=false;btn.textContent=nxOtpRequested?'تحقق وابدأ التعلم':'إرسال كود التحقق'}
 }
 async function nxVerifyStudentOtp(){
  const name=nxNormalizeName(document.getElementById('studentName').value),email=document.getElementById('studentEmail').value.trim().toLowerCase(),token=document.getElementById('studentOtp').value.trim();
