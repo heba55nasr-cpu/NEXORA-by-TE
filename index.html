@@ -407,12 +407,12 @@ async function nxSendStudentOtp(){
  try{phone=nxNormalizePhone(document.getElementById('studentPhone').value)}catch(e){nxLoginMessage(e.message);return}
  const btn=document.getElementById('studentSubmit');btn.disabled=true;btn.textContent='جاري إرسال الكود...';nxLoginMessage('');
  try{
-  const {error}=await nxStudentClient().auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{full_name:name}}});
+  const {error}=await nxStudentClient().auth.signInWithOtp({phone,options:{shouldCreateUser:true,channel:'whatsapp',data:{full_name:name}}});
   if(error)throw error;
   nxPendingPhone=phone;nxOtpRequested=true;nxSavePendingOtp(name,phone);const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;otp.focus();
   btn.textContent='تحقق وابدأ التعلم';document.getElementById('studentResend').style.display='inline-flex';
-  nxLoginMessage('بعتنالك كود من 6 أرقام على الموبايل. اكتبيه هنا لإكمال الدخول.');
- }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. تأكدي من إعداد خدمة SMS وحاولي مرة أخرى.')}
+  nxLoginMessage('بعتنالك كود من 6 أرقام على واتساب. اكتبيه هنا لإكمال الدخول.');
+ }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. تأكدي من إعداد Twilio وواتساب في Supabase وحاولي مرة أخرى.')}
  finally{btn.disabled=false;btn.textContent=nxOtpRequested?'تحقق وابدأ التعلم':'إرسال كود التحقق'}
 }
 async function nxVerifyStudentOtp(){
