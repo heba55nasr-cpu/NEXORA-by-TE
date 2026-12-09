@@ -93,6 +93,34 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 .nxa-fab:focus-visible{outline:1px dotted rgba(185,166,211,.35);outline-offset:1px}
 
 .profile-avatar{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#d9dce3;border:1px solid #514466;padding:0;transition:transform .15s,border-color .15s}.profile-avatar svg{width:100%;height:100%;display:block}.profile-avatar:hover{border-color:var(--ac);transform:scale(1.05)}
+
+/* Mobile student auth: keep the full form reachable on short screens */
+#loginScreen{
+  height:100vh;
+  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  place-items:start center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+}
+#loginScreen .login-panel{
+  width:min(100%,420px);
+  margin:auto 0;
+  flex:none;
+}
+@media(max-height:720px){
+  #loginScreen{place-items:start center;padding-top:14px;padding-bottom:24px}
+  #loginScreen .login-panel{padding:20px 18px}
+  #loginScreen .login-logo{width:64px;height:64px}
+  #loginScreen .login-panel h1{font-size:1.45rem}
+  #loginScreen .login-panel input{padding:11px;margin:8px 0 6px}
+  #loginScreen .login-panel button{margin-top:8px;padding:10px}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Amiri:wght@700&display=swap" rel="stylesheet"></head>
 <body>
