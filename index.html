@@ -204,6 +204,7 @@ const lessonsOf=id=>{
    const src=icdlSources.find(x=>n>=x.from&&n<=x.to);
    DATA.lessons.push({id:'icdl-'+n,c:'icdl',o:n,ma:m[2],me:m[3],ta:title,te:title,ba:'درس من كورس ICDL المجاني. شاهد الشرح داخل مشغّل NEXORA ثم انتقل للدرس التالي.',be:'Free ICDL lesson. Watch inside the NEXORA lesson viewer, then continue to the next lesson.',d:'',...(src?{v:src.id,...(src.playlist?{p:1}:{})}:{})});
   });
+  window.NEXORA_LESSONS=DATA.lessons;
   window.__nexoraIcdl54=true;
  }
  return DATA.lessons.filter(l=>l.c===id).sort((a,b)=>a.o-b.o);
@@ -470,13 +471,14 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
   });
  }
  function adminLessonCount(d,course){
-  const local=window.NEXORA_LESSONS.filter(l=>l.c===(course.catalogId||course.id));
+  const local=lessonsOf(course.catalogId||course.id);
   if(local.length)return local.length;
   return (d.lessons||[]).filter(l=>l.course_id===course.id).length;
  }
  function renderTab(){
   const d=window.__nxaData||{courses:[],lessons:[],students:[],certificates:[],attempts:[]};
   const allCourses=adminCourseList(d);
+  allCourses.forEach(c=>lessonsOf(c.catalogId||c.id));
   const allLessonIds=new Set(window.NEXORA_LESSONS.map(l=>l.id));
   document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='overview'){
