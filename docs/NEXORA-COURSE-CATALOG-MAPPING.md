@@ -64,6 +64,29 @@ The current `DATA.lessons` array contains 306 entries. The ICDL course has a run
 
 The eight existing exact slug matches account for 171 lessons in both the front end and database. The two inactive legacy database rows (`design` and `python`) account for the remaining 40 database lessons. The six new canonical rows have been created but remain empty/inactive until their 182 runtime lessons and associated quiz content are synchronized.
 
+## Front-end quiz inventory
+
+The source file contains 220 quiz questions across 15 IDs. The current 14-course catalog uses 205 of them: 15 questions per course except AI, which currently has 10. A further 15-question group uses the old `graphic-design` ID and is not one of the current 14 course IDs.
+
+| Front-end ID | Current questions |
+|---|---:|
+| `programming` | 15 |
+| `art` | 15 |
+| `editing` | 15 |
+| `voice` | 15 |
+| `english` | 15 |
+| `chinese` | 15 |
+| `korean` | 15 |
+| `cyber` | 15 |
+| `icdl` | 15 |
+| `it` | 15 |
+| `japanese` | 15 |
+| `ai` | 10 |
+| `software-testing` | 15 |
+| `product-management` | 15 |
+
+The database currently has 20 questions for each of the eight previously mapped courses. Its existing quiz RPCs require different rules, and one requires exactly 20 questions. Do not overwrite the existing question banks or import the new sets until the canonical exam contract is selected. The historical `graphic-design` question group should be inspected before deciding whether it is a useful source for the current `art` course.
+
 ## Legacy rows — preserve, do not auto-merge
 
 - `design` — UUID `72f54aca-6cfd-4640-80c5-31d0bc289f1a`; inactive; 20 lessons and 20 questions; title Graphic Design; legacy price field 150 EGP. It is not the current `art` slug. Keep it untouched pending lesson/video/question comparison.
