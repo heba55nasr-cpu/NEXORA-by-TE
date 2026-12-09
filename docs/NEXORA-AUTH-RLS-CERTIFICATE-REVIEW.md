@@ -17,12 +17,13 @@ This review is documentation only. No RLS policy, function, trigger, table, Edge
 - The `on_auth_user_created` trigger invokes `handle_new_user()`, which creates a profile using `raw_user_meta_data.full_name` and optionally `age`, then creates admin and student notifications.
 - Do not convert existing localStorage users to Supabase users by matching names. A display name is not a reliable identity key. The import needs an authenticated user, an explicit confirmation, and conflict handling.
 
-### 2. Course access still depends on legacy paid-course logic
+### 2. Course access is partly staged; payment code is still present
 
 - `has_course_access(p_course)` allows admins, or active profiles when the course is active and either `price_egp = 0` or the user has an enrollment.
-- This conflicts with the current product rule that all 14 courses are free, because several existing course rows still contain non-zero legacy prices.
-- The catalog mapping document records these stale values. Do not switch the learner app to database-backed access until canonical rows and the free-access rule are reconciled.
+- All 14 canonical current-course rows now have `price_egp = 0`. Eight existing courses remain active; the six newly created course rows are intentionally inactive until lessons and quiz questions are synchronized.
+- Therefore the eight active canonical courses can use the free-access path for active authenticated profiles. The six staged rows remain unavailable through database-backed course access until content is verified and they are activated.
 - The payments table and payment triggers still exist. `payments_before_insert()` rejects free courses and derives amount from `price_egp`; payment-review logic creates enrollments. These paths need an explicit retirement/disable plan, not an assumption that the current front end has made them harmless.
+- At staging time, the payments and enrollments tables each contained zero rows. No existing student enrollment or payment was changed.
 
 ### 3. Two quiz RPCs currently enforce different exam rules
 
