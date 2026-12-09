@@ -33,5 +33,14 @@ Production branch: main (left unchanged)
 4. Review exact SQL definitions of RLS policies and SECURITY DEFINER functions before any security changes.
 5. Add tests for account lifecycle, cross-device progress sync, quiz grading, certificate issuance/verification, and mobile rendering.
 
+## Branch changes to date
+
+- Created a point-in-time backup at `backups/2026-12-09/index.html`.
+- Corrected the README to describe the 14-course front-end catalog.
+- Added the canonical course mapping and the Auth/RLS/certificate review documents.
+- Updated `index.html` in this branch so the admin dashboard maps front-end courses to database records by exact `slug` first, retaining the previous title-based fallback. This addresses naming differences such as front-end `art` / “Digital Art” versus database slug `art` / “Graphic Design”.
+- Re-fetched the updated source and verified the slug-first mapping and title fallback are present. A full browser/mobile regression test has not yet been run.
+
 ## Change boundary
-This branch contains a point-in-time backup and documentation corrections only. Production `main`, the live site, Supabase schema, student data, and Edge Functions were not changed by this audit.
+
+All changes remain on `nexora-2-foundation`. Production `main`, the live GitHub Pages site, Supabase schema/data, student records, Auth settings, and Edge Functions were not changed.
