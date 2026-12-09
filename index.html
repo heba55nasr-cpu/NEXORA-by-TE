@@ -113,6 +113,11 @@ const DATA={"courses":[{"id":"programming","ta":"البرمجة","te":"Programmi
  ar:{home:'الكورسات',sub:'منصة تعليم مستقلة — فيديوهات الدروس وروابط البحث عن المحتوى المناسب.',lessons:'درس',done:'مكتمل',start:'ابدأ',back:'رجوع',markDone:'علّمه مكتمل',undo:'إلغاء الإكمال',next:'التالي',prev:'السابق',yt:'افتح على يوتيوب',quiz:'اختبار الكورس',quizSub:'اختبر نفسك في الكورس',submit:'اعرف نتيجتي',score:'نتيجتك',best:'أفضل نتيجة',retry:'حاول تاني',noVid:'لسه مفيش فيديو متحقق منه للدرس ده.',search:'دوّر على فيديو في يوتيوب',paste:'الصق رابط يوتيوب للدرس',save:'احفظ الرابط',bad:'الرابط مش صحيح',reset:'امسح الفيديو المحفوظ',own:'فيديو مضاف منك',file:'الفيديو مش بيشتغل لو فتحت الملف مباشرة. شغّل المنصة من سيرفر (شوف README).',from:'من'},
  en:{home:'Courses',sub:'A standalone learning platform — lesson videos and searches for relevant learning resources.',lessons:'lessons',done:'done',start:'Start',back:'Back',markDone:'Mark complete',undo:'Undo',next:'Next',prev:'Previous',yt:'Open on YouTube',quiz:'Course quiz',quizSub:'Test yourself on this course',submit:'Get my score',score:'Your score',best:'Best score',retry:'Try again',noVid:'No verified video for this lesson yet.',search:'Search YouTube for a video',paste:'Paste a YouTube link for this lesson',save:'Save link',bad:'That link is not valid',reset:'Remove saved video',own:'Video added by you',file:'Videos will not play if you open the file directly. Serve it from a web server (see README).',from:'of'}
 };
+// NEXORA student-data reset v2: old student accounts and their local progress were retired.
+if(localStorage.getItem('nx_student_data_version')!=='2'){
+ ['nx_done','nx_custom','nx_quiz','nx_certs','nx_pass','nx_cert_history','nx_student_name','nexora-student-auth'].forEach(k=>localStorage.removeItem(k));
+ localStorage.setItem('nx_student_data_version','2');
+}
 let lang=localStorage.getItem('nx_lang')||'ar';
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
