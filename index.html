@@ -97,7 +97,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Amiri:wght@700&display=swap" rel="stylesheet"></head>
 <body>
 <div id="splash" aria-label="NEXORA"><div><img class="brand-mark" src="icon-512.png" alt="NEXORA"><div class="splash-name">NEXORA</div><div class="splash-tag">LEARN · GROW · ACHIEVE</div><div class="splash-line"></div></div></div>
-<section id="loginScreen" aria-label="Student login"><div class="login-panel"><img class="login-logo" src="icon-512.png" alt="NEXORA"><h1>أهلاً بيك في NEXORA</h1><p>سجّلي دخولك بإيميلك وكود تحقق لمرة واحدة، من غير كلمة مرور.</p><form id="loginForm"><input id="studentName" type="text" autocomplete="name" placeholder="الاسم الثلاثي" maxlength="90" required><input id="studentEmail" type="email" autocomplete="email" inputmode="email" placeholder="البريد الإلكتروني" maxlength="254" required><input id="studentOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="كود التحقق المكوّن من 6 أرقام" maxlength="6" pattern="[0-9]{6}" style="display:none" aria-label="كود التحقق"><div class="login-error" id="loginError" aria-live="polite"></div><button class="pri" id="studentSubmit" type="submit">إرسال كود التحقق <span>←</span></button><button type="button" id="studentResend" style="display:none;margin-top:8px">إعادة إرسال الكود</button></form><div class="mut" style="margin-top:14px">كل الكورسات مجانية بالكامل 💜</div></div></section>
+<section id="loginScreen" aria-label="Student login"><div class="login-panel"><img class="login-logo" src="icon-512.png" alt="NEXORA"><h1>أهلاً بيك في NEXORA</h1><p>سجّل دخولك باسمك ورقم موبايلك بكود SMS، من غير كلمة مرور.</p><form id="loginForm"><input id="studentName" type="text" autocomplete="name" placeholder="الاسم الثلاثي" maxlength="90" required><input id="studentPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="رقم الموبايل المصري 01xxxxxxxxx" maxlength="18" required><input id="studentOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="كود التحقق المكوّن من 6 أرقام" maxlength="6" pattern="[0-9]{6}" style="display:none" aria-label="كود التحقق"><div class="login-error" id="loginError" aria-live="polite"></div><button class="pri" id="studentSubmit" type="submit">إرسال كود التحقق <span>←</span></button><button type="button" id="studentResend" style="display:none;margin-top:8px">إعادة إرسال الكود</button></form><div class="mut" style="margin-top:14px">كل الكورسات مجانية بالكامل 💜</div></div></section>
 <div id="siteShell">
 <header>
   <a class="logo" href="#/"><img src="icon-192.png" alt=""><span>NEXORA</span></a>
@@ -366,38 +366,48 @@ window.addEventListener('hashchange',render);
 
 const NX_AUTH_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_AUTH_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
-let nxStudentAuth=null,nxOtpRequested=false;
+let nxStudentAuth=null,nxOtpRequested=false,nxPendingPhone='';
 function nxStudentClient(){
  if(!window.supabase?.createClient)throw new Error('تعذر تحميل خدمة تسجيل الدخول.');
  if(!nxStudentAuth)nxStudentAuth=window.supabase.createClient(NX_AUTH_URL,NX_AUTH_KEY,{auth:{storageKey:'nexora-student-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  return nxStudentAuth;
 }
-function nxNormalizeName(v){return String(v||'').trim().replace(/\s+/g,' ')}
+function nxNormalizeName(v){return String(v||'').trim().replace(/\\s+/g,' ')}
 function nxValidName(v){return nxNormalizeName(v).split(' ').filter(Boolean).length===3}
+function nxDigits(v){return String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}
+function nxNormalizePhone(v){
+ let p=nxDigits(v).replace(/[\\s().-]/g,'');
+ if(p.startsWith('0020'))p='+20'+p.slice(4);
+ else if(p.startsWith('20')&&!p.startsWith('+'))p='+'+p;
+ else if(/^01[0125]\\d{8}$/.test(p))p='+2'+p;
+ if(!/^\\+[1-9]\\d{7,14}$/.test(p))throw new Error('اكتبي رقم موبايل صحيحًا مع كود الدولة، مثال: 01012345678.');
+ return p;
+}
 function nxLoginMessage(v){document.getElementById('loginError').textContent=v||''}
 async function nxSendStudentOtp(){
- const name=nxNormalizeName(document.getElementById('studentName').value),email=document.getElementById('studentEmail').value.trim().toLowerCase();
+ const name=nxNormalizeName(document.getElementById('studentName').value);
+ let phone='';
  if(!nxValidName(name)){nxLoginMessage('من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).');return}
- if(!email||!document.getElementById('studentEmail').checkValidity()){nxLoginMessage('اكتبي بريدًا إلكترونيًا صحيحًا.');return}
+ try{phone=nxNormalizePhone(document.getElementById('studentPhone').value)}catch(e){nxLoginMessage(e.message);return}
  const btn=document.getElementById('studentSubmit');btn.disabled=true;btn.textContent='جاري إرسال الكود...';nxLoginMessage('');
  try{
-  const {error}=await nxStudentClient().auth.signInWithOtp({email,options:{shouldCreateUser:true,data:{full_name:name}}});
+  const {error}=await nxStudentClient().auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{full_name:name}}});
   if(error)throw error;
-  nxOtpRequested=true;const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;otp.focus();
+  nxPendingPhone=phone;nxOtpRequested=true;const otp=document.getElementById('studentOtp');otp.style.display='block';otp.required=true;otp.focus();
   btn.textContent='تحقق وابدأ التعلم';document.getElementById('studentResend').style.display='inline-flex';
-  nxLoginMessage('بعتنالك كود من 6 أرقام على الإيميل. اكتبيه هنا لإكمال الدخول.');
- }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. حاولي مرة أخرى.')}
+  nxLoginMessage('بعتنالك كود من 6 أرقام على الموبايل. اكتبيه هنا لإكمال الدخول.');
+ }catch(e){nxLoginMessage(e.message||'تعذر إرسال الكود. تأكدي من إعداد خدمة SMS وحاولي مرة أخرى.')}
  finally{btn.disabled=false;btn.textContent=nxOtpRequested?'تحقق وابدأ التعلم':'إرسال كود التحقق'}
 }
 async function nxVerifyStudentOtp(){
- const name=nxNormalizeName(document.getElementById('studentName').value),email=document.getElementById('studentEmail').value.trim().toLowerCase(),token=document.getElementById('studentOtp').value.trim();
+ const name=nxNormalizeName(document.getElementById('studentName').value),token=nxDigits(document.getElementById('studentOtp').value).trim();
  if(!nxValidName(name)){nxLoginMessage('من فضلك اكتبي الاسم الثلاثي بالضبط (3 أسماء).');return}
- if(!/^\d{6}$/.test(token)){nxLoginMessage('اكتبي كود التحقق المكوّن من 6 أرقام.');return}
+ if(!/^\\d{6}$/.test(token)){nxLoginMessage('اكتبي كود التحقق المكوّن من 6 أرقام.');return}
  const btn=document.getElementById('studentSubmit');btn.disabled=true;btn.textContent='جاري التحقق...';nxLoginMessage('');
  try{
-  const {data,error}=await nxStudentClient().auth.verifyOtp({email,token,type:'email'});
+  const {data,error}=await nxStudentClient().auth.verifyOtp({phone:nxPendingPhone,token,type:'sms'});
   if(error)throw error;if(!data?.user)throw new Error('تعذر تأكيد الحساب. أعيدي طلب الكود.');
-  const {error:profileError}=await nxStudentClient().from('profiles').upsert({id:data.user.id,full_name:name},{onConflict:'id'});
+  const {error:profileError}=await nxStudentClient().from('profiles').upsert({id:data.user.id,full_name:name,phone_number:nxPendingPhone},{onConflict:'id'});
   if(profileError)throw profileError;enterSite(name);
  }catch(e){nxLoginMessage(e.message||'الكود غير صحيح أو انتهت صلاحيته.')}
  finally{btn.disabled=false;btn.textContent='تحقق وابدأ التعلم'}
@@ -412,7 +422,7 @@ function showLogin(){document.getElementById('splash').style.display='none';docu
 function enterSite(name){localStorage.setItem('nx_student_name',name);document.getElementById('loginScreen').style.display='none';document.getElementById('splash').style.display='none';document.getElementById('siteShell').style.display='block';document.getElementById('studentBadge').textContent=name;render();}
 document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();if(nxOtpRequested)nxVerifyStudentOtp();else nxSendStudentOtp();});
 document.getElementById('studentResend').addEventListener('click',()=>nxSendStudentOtp());
-async function logoutStudent(){try{await nxStudentClient().auth.signOut();}catch(e){console.warn('Student sign-out failed',e)}localStorage.removeItem('nx_student_name');nxOtpRequested=false;document.getElementById('studentName').value='';document.getElementById('studentEmail').value='';document.getElementById('studentOtp').value='';document.getElementById('studentOtp').style.display='none';document.getElementById('studentOtp').required=false;document.getElementById('studentResend').style.display='none';document.getElementById('studentSubmit').textContent='إرسال كود التحقق';showLogin();}
+async function logoutStudent(){try{await nxStudentClient().auth.signOut();}catch(e){console.warn('Student sign-out failed',e)}localStorage.removeItem('nx_student_name');nxOtpRequested=false;document.getElementById('studentName').value='';document.getElementById('studentPhone').value='';nxPendingPhone='';document.getElementById('studentOtp').value='';document.getElementById('studentOtp').style.display='none';document.getElementById('studentOtp').required=false;document.getElementById('studentResend').style.display='none';document.getElementById('studentSubmit').textContent='إرسال كود التحقق';showLogin();}
 document.getElementById('accountLogout')?.addEventListener('click',logoutStudent);
 async function startExperience(){document.getElementById('splash').style.display='grid';document.getElementById('loginScreen').style.display='none';document.getElementById('siteShell').style.display='none';setTimeout(async()=>{try{const {data:{session},error}=await nxStudentClient().auth.getSession();if(error)throw error;if(session?.user){const {data:profile}=await nxStudentClient().from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();const name=nxNormalizeName(profile?.full_name||session.user.user_metadata?.full_name||localStorage.getItem('nx_student_name'));if(nxValidName(name)){localStorage.setItem('nx_student_name',name);enterSite(name);return;}}showLogin();}catch(e){console.warn('Student session restore failed',e);showLogin();}},5000);}
 setLang= setLang; // retain the selected language preference
