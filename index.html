@@ -139,7 +139,33 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 <script>
 const NX_SUPABASE_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_SUPABASE_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
-const nxStudentClient=window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Persistent auth storage: IndexedDB first, with localStorage compatibility fallback.
+const nxAuthDbName='nexora-auth-storage-v1';
+function nxOpenAuthDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
+  const req=indexedDB.open(nxAuthDbName,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('sessions'))db.createObjectStore('sessions');};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Auth storage unavailable'));
+ });
+}
+const nxAuthStorage={
+ async getItem(key){
+  try{const db=await nxOpenAuthDb();const value=await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readonly');const req=tx.objectStore('sessions').get(key);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error);});db.close();if(value!==null)return value;}catch(e){console.warn('NEXORA IndexedDB read:',e);}
+  try{return localStorage.getItem(key);}catch(e){console.warn('NEXORA localStorage read:',e);return null;}
+ },
+ async setItem(key,value){
+  let stored=false;
+  try{const db=await nxOpenAuthDb();await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readwrite');tx.objectStore('sessions').put(value,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Auth storage write aborted'));});db.close();stored=true;}catch(e){console.warn('NEXORA IndexedDB write:',e);}
+  try{localStorage.setItem(key,value);stored=true;}catch(e){console.warn('NEXORA localStorage write:',e);}
+  if(!stored)throw new Error('تعذر حفظ جلسة الدخول على هذا الجهاز.');
+ },
+ async removeItem(key){
+  try{const db=await nxOpenAuthDb();await new Promise((resolve,reject)=>{const tx=db.transaction('sessions','readwrite');tx.objectStore('sessions').delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(e){console.warn('NEXORA IndexedDB remove:',e);}
+  try{localStorage.removeItem(key);}catch(e){console.warn('NEXORA localStorage remove:',e);}
+ }
+};
+const nxStudentClient=window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:nxAuthStorage}});
 let nxAuthMode='login';
 function setAuthMode(mode){
   nxAuthMode=mode;
