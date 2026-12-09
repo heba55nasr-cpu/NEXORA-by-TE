@@ -32,6 +32,29 @@ Production branch and Supabase data: unchanged.
 | `software-testing` | Software Testing & Quality Assurance | No exact matching database slug/row found | No canonical row | Needs content/legacy-row review before creating a row |
 | `product-management` | Digital Product Management | No exact matching database slug/row found | No canonical row | Needs content/legacy-row review before creating a row |
 
+## Front-end lesson inventory (source file inspection)
+
+The current `DATA.lessons` array contains 306 entries. The ICDL course has a runtime expansion: its seven placeholder entries are replaced when opened by a generated 54-lesson sequence (`ICDL_TITLES`). Therefore the live course experience contains 353 lesson entries after ICDL expansion, not merely the raw 306 entries.
+
+| Front-end ID | Front-end lessons |
+|---|---:|
+| `programming` | 31 |
+| `art` | 20 |
+| `editing` | 20 |
+| `voice` | 20 |
+| `english` | 20 |
+| `chinese` | 20 |
+| `korean` | 20 |
+| `cyber` | 20 |
+| `icdl` | 54 at runtime (7 placeholders replaced) |
+| `it` | 52 |
+| `japanese` | 17 |
+| `ai` | 20 |
+| `software-testing` | 19 |
+| `product-management` | 20 |
+
+The eight exact slug matches account for 171 lessons in both the front end and database. The two inactive legacy database rows (`design` and `python`) account for the remaining 40 database lessons. This is strong evidence to preserve the existing eight mapped UUIDs and leave the legacy rows untouched. The six new-course rows still need to be added only after the course/lesson/question data is reviewed and the free-access migration is planned.
+
 ## Legacy rows — preserve, do not auto-merge
 
 - `design` — UUID `72f54aca-6cfd-4640-80c5-31d0bc289f1a`; inactive; 20 lessons and 20 questions; title Graphic Design; legacy price field 150 EGP. It is not the current `art` slug. Keep it untouched pending lesson/video/question comparison.
