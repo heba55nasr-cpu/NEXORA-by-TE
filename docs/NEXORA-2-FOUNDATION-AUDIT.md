@@ -39,7 +39,8 @@ Production branch: main (left unchanged)
 - Corrected the README to describe the 14-course front-end catalog.
 - Added the canonical course mapping and the Auth/RLS/certificate review documents.
 - Updated `index.html` in this branch so the admin dashboard maps front-end courses to database records by exact `slug` first, retaining the previous title-based fallback. This addresses naming differences such as front-end `art` / “Digital Art” versus database slug `art` / “Graphic Design”.
-- Re-fetched the updated source and verified the slug-first mapping and title fallback are present. A full browser/mobile regression test has not yet been run.
+- Fixed the admin lesson inventory to call the runtime lesson resolver before counting, and to refresh the `window.NEXORA_LESSONS` reference after ICDL expands from seven placeholders to 54 lessons. This prevents the admin dashboard from showing stale ICDL lesson totals.
+- Re-fetched the updated source and verified slug-first mapping, title fallback, ICDL global refresh, and runtime lesson counting are present. A full browser/mobile regression test has not yet been run.
 - Updated `price_egp` to zero for the eight existing canonical current-course rows.
 - Inserted six missing canonical course rows (`icdl`, `it`, `japanese`, `ai`, `software-testing`, `product-management`) with price zero and `active = false` pending lesson/question synchronization. Unique slug constraint was verified before insertion.
 
