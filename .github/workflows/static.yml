@@ -1,5 +1,5 @@
 # Simple workflow for deploying static content to GitHub Pages
-# Fresh deployment trigger after duplicate artifact failure.
+# Fresh deployment workflow run to publish the current main branch.
 name: Deploy static content to Pages
 
 on:
