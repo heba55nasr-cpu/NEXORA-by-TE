@@ -98,8 +98,8 @@ The database currently has 20 questions for each of the eight previously mapped 
 - Database catalog after staging: 16 rows total — 14 canonical current-course slugs plus 2 inactive legacy rows. Eight current courses are active; six new current-course rows are staged inactive; the two legacy rows remain inactive.
 - Exact slug matches: all 14 current front-end courses now have a database row.
 - Current front-end IDs without a database match: 0.
-- Database lesson totals across the 10 rows: 211.
-- Database quiz-question totals across the 10 rows: 200.
+- Database lesson totals across the original 10 populated course rows: 211.
+- Database quiz-question totals across the original 10 populated course rows: 200.
 - All 14 canonical current-course rows now have `price_egp = 0`. The two inactive legacy rows (`design` and `python`) retain their old non-zero values but are not part of the current 14-course catalog.
 - Existing quiz attempts and any other historical references must remain attached to their current UUIDs. No UUID regeneration or destructive merge is permitted.
 
