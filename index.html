@@ -310,6 +310,7 @@ function home(){
    return `<a class="card" href="#/c/${c.id}" style="--c:${c.ac}"><img class="course-cover" src="${c.im}" alt="${esc(L(c,'t'))}" loading="lazy" referrerpolicy="no-referrer"><div class="ic">${c.ic}</div><h2 style="margin:.6em 0 .1em">${esc(L(c,'t'))}</h2><div class="mut">${esc(L(c,'g'))}</div><div class="mut" style="margin-top:8px">${p.t} ${t('lessons')} · ${p.n} ${t('done')}</div><div class="bar"><i style="width:${p.p}%"></i></div></a>`}).join('')+`</div>`;
 }
 function coursePage(id){
+  if(window.__nxProgressLoaded&&!window.__nxProgressSyncing)nxSyncStudentProgress();
   const c=course(id);if(!c)return home();const ls=lessonsOf(id);const p=progress(id);let h=`<a class="back-home" href="#/" aria-label="${lang==='ar'?'العودة للصفحة الرئيسية':'Back to home'}" title="${lang==='ar'?'العودة للرئيسية':'Back to home'}">${lang==='ar'?'→':'←'}</a><div style="--c:${c.ac}"><img class="course-hero-cover" src="${c.im}" alt="${esc(L(c,'t'))}" referrerpolicy="no-referrer"><div class="row" style="margin:0"><div class="ic">${c.ic}</div><div><h1>${esc(L(c,'t'))}</h1><div class="mut">${esc(L(c,'l'))}</div></div></div><p>${esc(L(c,'d'))}</p><div class="bar"><i style="width:${p.p}%"></i></div></div>`;
   let mod=null;for(const l of ls){const m=L(l,'m');if(m!==mod){mod=m;h+=`<div class="mod">${esc(m)}</div>`}
    const v=vidOf(l);h+=`<a class="les ${done.has(l.id)?'done':''}" href="#/l/${l.id}"><span class="num">${done.has(l.id)?'✓':l.o}</span><span style="flex:1">${esc(L(l,'t'))}</span>${v?'<span class="tag">▶</span>':'<span class="tag">…</span>'}</a>`}
