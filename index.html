@@ -137,7 +137,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
-// Build marker: one-time full-name entry with PWA cache v35.
+// Build marker: persistent student entry fallback with PWA cache v58.
 const NX_SUPABASE_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_SUPABASE_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
 const nxStudentClient=window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -639,7 +639,7 @@ async function startExperience(){
  const localName=nxNormalizeName(savedName||credential?.name||'');
  if(!savedName&&localName) localStorage.setItem('nx_student_name',localName);
  // A stale logout marker must not override a recoverable saved account.
- const explicitlyLoggedOut=!localName;
+ const explicitlyLoggedOut=localStorage.getItem('nx_student_logged_out')==='1'||localStorage.getItem('nx_student_logout_v2')==='1';
  if(!explicitlyLoggedOut){
   // Restore the persisted Supabase session first. A profile lookup/network
   // error must not prevent the device credential fallback below.
@@ -700,10 +700,20 @@ async function startExperience(){
    }catch(err){console.warn('NEXORA legacy account upgrade:',err);}
   }
  }
- if(localName)document.getElementById('studentName').value=localName;
- if(explicitlyLoggedOut||localName||credential||localStorage.getItem('nx_student_username'))showLogin();
+ if(explicitlyLoggedOut){
+  if(localName)document.getElementById('studentName').value=localName;
+  showLogin();
+  return;
+ }
+ // A known three-part name on this device is enough to reopen the learning UI.
+ // Keep the saved account identity and never force a second name entry merely
+ // because Supabase is temporarily unavailable during startup.
+ if(localName&&localName.split(' ').length===3){
+  enterSite(localName,credential?.username||localStorage.getItem('nx_student_username')||'');
+  return;
+ }
  if(!credential&&!localStorage.getItem('nx_student_auth_v1'))localStorage.removeItem('nx_student_username');
- // Do not delay-show login: that timer can fire after a successful sign-in and hide the home page.
+ showLogin();
 }
 setLang= setLang; // retain the selected language preference
 startExperience();
