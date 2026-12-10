@@ -308,22 +308,7 @@ function certMsg(id,pc){const c=certs[id];
   if(pc<PASS)return `<p class="mut">${tc('need')} ${PASS}% ${tc('toPass')}</p>`;
   return `<p>${tc('passedMore')} ${tc('unlock')}</p><a class="btn pri" href="#/cert/${id}">🏆 ${tc('open')}</a>`}
 const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
-const certWait=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
-async function ensureQrLibrary(){
-  if(window.QRCode?.toDataURL)return;
-  let script=document.querySelector('script[data-nexora-qr]');
-  if(!script){
-    script=document.createElement('script');script.dataset.nexoraQr='1';
-    script.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
-    document.head.appendChild(script);
-  }
-  await certWait(new Promise((resolve,reject)=>{
-    if(window.QRCode?.toDataURL){resolve();return}
-    script.addEventListener('load',resolve,{once:true});
-    script.addEventListener('error',()=>reject(new Error('تعذر تحميل مكتبة الباركود.')),{once:true});
-  }),7000,'انتهت مهلة تحميل الباركود.');
-  if(!window.QRCode?.toDataURL)throw new Error('مكتبة الباركود غير جاهزة.');
-}
+const CERT_QR="data:image/png;base64,";
 async function drawCert(c){
   // Wait briefly for the decorative fonts; never let a blocked font service freeze the certificate.
   try{
@@ -334,7 +319,7 @@ async function drawCert(c){
   }catch(err){console.warn('Certificate font fallback:',err.message)}
   const gv=document.fonts.check('400 118px "Great Vibes"');
   const cv=document.createElement('canvas');cv.width=1536;cv.height=1024;const x=cv.getContext('2d');
-  x.drawImage(await loadImg(CERT_BG),0,0,1536,1024);
+  x.drawImage(await certWait(loadImg(CERT_BG),5000,'تعذر تحميل خلفية الشهادة.'),0,0,1536,1024);
   x.textAlign='center';x.textBaseline='alphabetic';
   const RED='#e11d1d',INK='#14101f';
   const fit=(txt,font,max)=>{let size=parseInt(font.match(/(\d+)px/)[1]);x.font=font.replace(/\d+px/,size+'px');while(x.measureText(txt).width>max&&size>20){size-=2;x.font=font.replace(/\d+px/,size+'px')}};
@@ -346,9 +331,7 @@ async function drawCert(c){
   x.fillStyle=INK;fit(CERTN[c.course]||'Course','700 44px "Times New Roman",Georgia,serif',900);x.fillText(CERTN[c.course]||'Course',768,674);
   x.fillStyle=RED;x.textAlign='left';x.font='700 46px "Times New Roman",Georgia,serif';x.fillText(c.score+'%',1012,720);
   x.textAlign='center';x.fillStyle=INK;x.font='28px "Times New Roman",Georgia,serif';x.fillText(c.date,662,915);x.fillText(c.no,980,915);
-  await ensureQrLibrary();
-  const qrUrl=await QRCode.toDataURL('https://heba55nasr-cpu.github.io/NEXORA-by-TE/',{width:240,margin:1,errorCorrectionLevel:'H',color:{dark:'#160d2b',light:'#ffffff'}});
-  const qr=await loadImg(qrUrl);
+  const qr=await certWait(loadImg(CERT_QR),5000,'تعذر تجهيز الباركود المدمج.');
   x.fillStyle='#ffffff';x.fillRect(1280,755,174,190);
   x.drawImage(qr,1292,765,150,150);
   x.fillStyle=INK;x.font='bold 20px Arial,sans-serif';x.textAlign='center';x.fillText('OPEN NEXORA',1367,934);
