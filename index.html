@@ -684,6 +684,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
         <button type="button" data-tab="overview" class="active">نظرة عامة</button>
         <button type="button" data-tab="courses">الكورسات والدروس</button>
         <button type="button" data-tab="students">الطلاب</button>
+        <button type="button" data-tab="exams">نتائج الامتحانات</button>
+        <button type="button" data-tab="certificates">الشهادات</button>
         <button type="button" data-tab="smart">الإدارة الذكية</button>
       </nav>
       <div id="nxaContent" aria-live="polite"></div>
@@ -763,7 +765,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
   document.querySelectorAll('.nxa-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='overview'){
    content.innerHTML='<div class="nxa-grid">'+[
-    ['الكورسات',allCourses.length],['الدروس',allLessonIds.size],['الطلاب',d.students.length],['الشهادات',d.certificates.length],['محاولات الاختبار',d.attempts.length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
+    ['الكورسات',allCourses.length],['الدروس',allLessonIds.size],['الطلاب',d.students.length],['الشهادات السارية',d.certificates.filter(x=>x.status==='valid').length],['الشهادات الملغاة',d.certificates.filter(x=>x.status==='revoked').length],['محاولات الاختبار',d.attempts.length],['ناجحون',d.attempts.filter(x=>x.passed===true).length],['طلاب نشطون',d.students.filter(x=>x.status==='active').length]
    ].map(x=>'<div class="nxa-stat"><span class="nxa-muted">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div><div class="nxa-card" style="margin-top:14px"><b>مرحبًا بيكي في لوحة NEXORA 💜</b><p class="nxa-muted">من هنا تقدري تتابعي الكورسات والطلاب، وتستخدمي الإدارة الذكية لإضافة المحتوى أو إرسال الإعلانات. كل الكورسات تظل مجانية.</p></div>';
   }else if(tab==='courses'){
    content.innerHTML='<div class="nxa-card"><b>الكورسات المسجلة</b><div class="nxa-muted">عدد الكورسات: '+allCourses.length+' · الدروس: '+allLessonIds.size+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الكورس</th><th>الدروس</th><th>الحالة</th></tr></thead><tbody>'+allCourses.map(c=>'<tr><td>'+esc(c.title_ar||c.title||c.title_en)+'</td><td>'+adminLessonCount(d,c)+'</td><td>'+(c.active?'نشط':'موقوف')+'</td></tr>').join('')+'</tbody></table></div></div><p class="nxa-muted">لإضافة كورس أو تعديل درس أو فيديو، استخدمي تبويب «إدارة ذكية» واكتبي الأمر المطلوب.</p>';
@@ -784,14 +786,25 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
      const total=localLs.length,done=doneIds.size,pct=total?Math.round(done/total*100):0;
      const latest=pRows.map(p=>p.updated_at).filter(Boolean).sort().pop();
      const cc=d.certificates.filter(c=>c.user_id===u.id&&c.course_id===id&&c.status==='valid');
-     return {co,total,done,pct,latest,certs:cc};
+     const attempts=d.attempts.filter(a=>a.user_id===u.id&&a.course_id===id);
+     const best=attempts.reduce((m,a)=>Math.max(m,Number(a.score_pct)||0),0);
+     return {co,total,done,pct,latest,certs:cc,attempts,best};
     }).filter(Boolean);
    };
    content.innerHTML='<div class="nxa-card"><b>متابعة الطلاب</b><div class="nxa-muted">إجمالي الحسابات: '+d.students.length+' · الحاصلون على شهادات: '+d.students.filter(u=>certsFor(u).some(c=>c.status==='valid')).length+' · بدون شهادات: '+d.students.filter(u=>!certsFor(u).some(c=>c.status==='valid')).length+'</div><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الطالب</th><th>الشهادات</th><th>التقدم في الكورسات</th><th>الحالة</th><th>تاريخ التسجيل</th></tr></thead><tbody>'+d.students.map(u=>{
     const cs=certsFor(u),valid=cs.filter(c=>c.status==='valid'),items=coursesFor(u);
-    const detail=items.length?items.map(x=>'<div style="margin:8px 0;padding:9px;background:#100b1d;border-radius:10px"><b>'+esc(x.co.title_ar||x.co.title||x.co.title_en)+'</b><div class="nxa-muted">'+x.done+' من '+x.total+' درس مكتمل · '+x.pct+'%</div><div style="height:7px;background:#33264d;border-radius:9px;overflow:hidden;margin:6px 0"><div style="height:100%;width:'+x.pct+'%;background:#a78bfa"></div></div><div class="nxa-muted">'+(x.certs.length?'🏆 '+x.certs.length+' شهادة: '+x.certs.map(c=>esc(c.cert_number)).join('، '):'لم يحصل على شهادة في هذا الكورس')+(x.latest?' · آخر نشاط: '+esc(new Date(x.latest).toLocaleDateString('ar-EG')):'')+'</div></div>').join(''):'<span class="nxa-muted">لا يوجد تقدم مسجل حتى الآن</span>';
+    const detail=items.length?items.map(x=>'<div style="margin:8px 0;padding:9px;background:#100b1d;border-radius:10px"><b>'+esc(x.co.title_ar||x.co.title||x.co.title_en)+'</b><div class="nxa-muted">'+x.done+' من '+x.total+' درس مكتمل · '+x.pct+'%</div><div style="height:7px;background:#33264d;border-radius:9px;overflow:hidden;margin:6px 0"><div style="height:100%;width:'+x.pct+'%;background:#a78bfa"></div></div><div class="nxa-muted">'+(x.certs.length?'🏆 '+x.certs.length+' شهادة: '+x.certs.map(c=>esc(c.cert_number)).join('، '):'لم يحصل على شهادة في هذا الكورس')+(x.attempts.length?' · الامتحانات: '+x.attempts.length+' · أعلى نتيجة: '+x.best+'%':' · لم يدخل الامتحان بعد')+(x.latest?' · آخر نشاط: '+esc(new Date(x.latest).toLocaleDateString('ar-EG')):'')+'</div></div>').join(''):'<span class="nxa-muted">لا يوجد تقدم مسجل حتى الآن</span>';
     return '<tr><td><b>'+esc(u.full_name||'بدون اسم')+'</b><div class="nxa-muted">'+esc(u.id)+'</div></td><td>'+(valid.length?'<span style="color:#86efac">حصل على '+valid.length+' شهادة</span>':'<span class="nxa-muted">لم يحصل بعد</span>')+'<div class="nxa-muted">إجمالي السجلات: '+cs.length+'</div></td><td style="min-width:240px">'+detail+'</td><td>'+(u.status==='active'?'نشط':'موقوف')+'</td><td>'+esc(u.created_at?new Date(u.created_at).toLocaleDateString('ar-EG'):'—')+'</td></tr>';
    }).join('')+'</tbody></table></div><p class="nxa-muted">تُحسب النسبة من الدروس المسجلة في الكورس، وتظهر بيانات الشهادات والتقدم المرتبطة بحساب الطالب المسجل.</p></div>';
+  }else if(tab==='exams'){
+   const studentName=id=>d.students.find(u=>u.id===id)?.full_name||'طالب غير معروف';
+   const courseName=id=>{const c=allCourses.find(x=>x.id===id);return c?.title_ar||c?.title||c?.title_en||'كورس غير معروف'};
+   const passed=d.attempts.filter(a=>a.passed===true).length;
+   content.innerHTML='<div class="nxa-card"><b>نتائج الامتحانات</b><p class="nxa-muted">إجمالي المحاولات: '+d.attempts.length+' · ناجح: '+passed+' · لم يجتز: '+(d.attempts.length-passed)+'</p><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>الطالب</th><th>الكورس</th><th>النتيجة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>'+d.attempts.map(a=>'<tr><td>'+esc(studentName(a.user_id))+'</td><td>'+esc(courseName(a.course_id))+'</td><td><b>'+Number(a.score_pct||0)+'%</b></td><td>'+(a.passed?'<span style="color:#86efac">ناجح</span>':'<span style="color:#fca5a5">لم يجتز</span>')+'</td><td>'+esc(a.created_at?new Date(a.created_at).toLocaleString('ar-EG'):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
+  }else if(tab==='certificates'){
+   const studentName=c=>c.student_name||d.students.find(u=>u.id===c.user_id)?.full_name||'طالب غير معروف';
+   const courseName=c=>c.course_title||allCourses.find(x=>x.id===c.course_id)?.title_ar||allCourses.find(x=>x.id===c.course_id)?.title||'كورس غير معروف';
+   content.innerHTML='<div class="nxa-card"><b>سجل الشهادات</b><p class="nxa-muted">السارية: '+d.certificates.filter(c=>c.status==='valid').length+' · الملغاة: '+d.certificates.filter(c=>c.status==='revoked').length+' · إجمالي السجل: '+d.certificates.length+'</p><div style="overflow:auto"><table class="nxa-table"><thead><tr><th>رقم الشهادة</th><th>الطالب</th><th>الكورس</th><th>النتيجة</th><th>الحالة</th><th>تاريخ الإصدار</th></tr></thead><tbody>'+d.certificates.map(c=>'<tr><td><b>'+esc(c.cert_number||'—')+'</b></td><td>'+esc(studentName(c))+'</td><td>'+esc(courseName(c))+'</td><td>'+Number(c.score_pct||0)+'%</td><td>'+(c.status==='valid'?'<span style="color:#86efac">سارية</span>':'<span style="color:#fca5a5">ملغاة</span>')+'</td><td>'+esc(c.issued_at?new Date(c.issued_at).toLocaleDateString('ar-EG'):'—')+'</td></tr>').join('')+'</tbody></table></div><p class="nxa-muted">السجل يعرض الشهادات السارية والملغاة معًا، ولا يحذف أي شهادة قديمة.</p></div>';
   }else{
    content.innerHTML='<div class="nxa-card"><b>مساعد إدارة NEXORA</b><p class="nxa-muted">اكتبي طلبك باللغة العربية، مثل: «أضيفي إعلانًا لكل الطلاب عن موعد تحديث المنصة» أو «عدّلي وصف كورس البرمجة».</p><textarea id="nxaPrompt" class="nxa-textarea" placeholder="اكتبي الأمر اللي عايزة تنفذيه..."></textarea><button id="nxaPlan" class="nxa-action primary">مراجعة الأمر</button><div id="nxaPlanResult"></div></div>';
    $('nxaPlan').onclick=planAction;
