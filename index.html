@@ -589,7 +589,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  error.textContent='';btn.disabled=true;btn.textContent='جاري تجهيز حسابك...';
  try{
   let data,credential=nxReadStudentCredential();
-  if(!credential?.username&&localStorage.getItem('nx_student_username'))throw new Error('الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.');
+  if(!credential?.username&&localStorage.getItem('nx_student_username')){ localStorage.removeItem('nx_student_username'); }
   if(credential?.username&&credential?.secret){
    if(nxNormalizeName(credential.name).toLocaleLowerCase()!==name.toLocaleLowerCase())throw new Error('هذا الجهاز مرتبط بالحساب المسجل سابقًا. اكتبي نفس الاسم الموجود في حسابك.');
    try{
@@ -688,7 +688,7 @@ async function startExperience(){
  }
  if(localName)document.getElementById('studentName').value=localName;
  if(explicitlyLoggedOut||localName||credential||localStorage.getItem('nx_student_username'))showLogin();
- if(!credential&&localStorage.getItem('nx_student_username'))document.getElementById('loginError').textContent='الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.';
+ if(!credential&&!localStorage.getItem('nx_student_auth_v1'))localStorage.removeItem('nx_student_username');
  // Do not delay-show login: that timer can fire after a successful sign-in and hide the home page.
 }
 setLang= setLang; // retain the selected language preference
