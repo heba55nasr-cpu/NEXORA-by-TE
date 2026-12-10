@@ -321,7 +321,7 @@ async function drawCert(c){
   x.drawImage(await certWait(loadImg(CERT_BG),5000,'تعذر تحميل خلفية الشهادة.'),0,0,1536,1024);
   x.textAlign='center';x.textBaseline='alphabetic';
   const RED='#b42332',INK='#171322';
-  const fit=(txt,font,max)=>{let size=parseInt(font.match(/(\\d+)px/)[1]);x.font=font;while(x.measureText(txt).width>max&&size>24){size-=2;x.font=font.replace(/\\d+px/,size+'px')}};
+  const fit=(txt,font,max)=>{let size=parseInt(font.match(/(\d+)px/)[1]);x.font=font;while(x.measureText(txt).width>max&&size>24){size-=2;x.font=font.replace(/\d+px/,size+'px')}};
   x.fillStyle=RED;
   if(ar){x.direction='rtl';const font=arabicReady?'700 88px "Noto Sans Arabic",Tahoma,sans-serif':'bold 82px Tahoma,Arial,sans-serif';fit(c.name,font,900);x.fillText(c.name,768,552);x.direction='ltr'}
   else{const font='600 86px Georgia,"Times New Roman",serif';fit(c.name,font,920);x.fillText(c.name,768,552)}
