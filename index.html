@@ -649,11 +649,18 @@ async function startExperience(){
    if(data?.session){
     const verified=await nxStudentClient.auth.getUser(data.session.access_token);
     if(!verified.error&&verified.data?.user){
-     const {data:profile,error:profileError}=await nxStudentClient.from('profiles').select('full_name,username').eq('id',verified.data.user.id).maybeSingle();
-     if(!profileError){
-      const name=nxNormalizeName(profile?.full_name||verified.data.user.user_metadata?.full_name||localName);
-      if(name.split(' ').length===3){enterSite(name,profile?.username||credential?.username||'');return;}
-     }else console.warn('NEXORA profile restore:',profileError);
+     // The server has verified the saved session. A profile-table read can
+     // fail temporarily (network/RLS); do not throw away a valid auth session
+     // just because that secondary lookup failed. Fall back to the locally
+     // saved full name and continue with the authenticated student.
+     let profile=null;
+     try{
+      const {data,error:profileError}=await nxStudentClient.from('profiles').select('full_name,username').eq('id',verified.data.user.id).maybeSingle();
+      if(profileError)console.warn('NEXORA profile restore:',profileError);
+      else profile=data;
+     }catch(profileError){console.warn('NEXORA profile restore:',profileError);}
+     const name=nxNormalizeName(profile?.full_name||verified.data.user.user_metadata?.full_name||localName);
+     if(name.split(' ').length===3){enterSite(name,profile?.username||credential?.username||'');return;}
     }
    }
   }catch(err){console.warn('NEXORA saved session restore:',err);}
