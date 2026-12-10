@@ -153,6 +153,64 @@ const t=k=>T[lang][k];
 const L=(o,k)=>lang==='ar'?o[k+'a']:o[k+'e'];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const course=id=>DATA.courses.find(c=>c.id===id);
+window.__nxProgressLoaded=false;
+async function nxSaveLessonProgress(lesson,completed){
+ try{
+  const {data,error}=await nxStudentClient.auth.getUser();
+  if(error||!data?.user)return false;
+  const {error:saveError}=await nxStudentClient.from('student_lesson_progress').upsert({
+   user_id:data.user.id,course_slug:lesson.c,lesson_key:lesson.id,
+   lesson_title:String(L(lesson,'t')||lesson.ta||lesson.te||lesson.id),
+   completed:!!completed,last_position_seconds:0,updated_at:new Date().toISOString()
+  },{onConflict:'user_id,course_slug,lesson_key'});
+  if(saveError)throw saveError;
+  return true;
+ }catch(err){console.warn('NEXORA progress sync:',err);return false;}
+}
+async function nxSaveQuizAttempt(courseSlug,score){
+ try{
+  const {data,error}=await nxStudentClient.auth.getUser();
+  if(error||!data?.user)return false;
+  const {data:co,error:courseError}=await nxStudentClient.from('courses').select('id').eq('slug',courseSlug).eq('active',true).maybeSingle();
+  if(courseError||!co?.id)throw courseError||new Error('Course record not found');
+  const {error:saveError}=await nxStudentClient.from('quiz_attempts').insert({
+   user_id:data.user.id,course_id:co.id,score_pct:score,passed:score>=PASS
+  });
+  if(saveError)throw saveError;
+  return true;
+ }catch(err){console.warn('NEXORA quiz sync:',err);return false;}
+}
+async function nxSyncStudentProgress(){
+ if(window.__nxProgressSyncing)return;
+ window.__nxProgressSyncing=true;
+ try{
+  const {data,error}=await nxStudentClient.auth.getUser();
+  if(error||!data?.user)throw error||new Error('Student session unavailable');
+  const userId=data.user.id,previousOwner=localStorage.getItem('nx_progress_owner');
+  if(previousOwner&&previousOwner!==userId){
+   sv('nx_done_'+previousOwner,[...done]);
+   done=new Set(ls('nx_done_'+userId,[]));
+  }
+  const {data:rows,error:loadError}=await nxStudentClient.from('student_lesson_progress').select('course_slug,lesson_key,completed').eq('user_id',userId);
+  if(loadError)throw loadError;
+  (rows||[]).filter(x=>x.completed).forEach(x=>done.add(x.lesson_key));
+  localStorage.setItem('nx_progress_owner',userId);
+  sv('nx_done',[...done]);sv('nx_done_'+userId,[...done]);
+  const byId=new Map(DATA.lessons.map(l=>[l.id,l]));
+  const payload=[...done].map(key=>{
+   const l=byId.get(key);return l?{
+    user_id:userId,course_slug:l.c,lesson_key:l.id,
+    lesson_title:String(L(l,'t')||l.ta||l.te||l.id),
+    completed:true,last_position_seconds:0,updated_at:new Date().toISOString()
+   }:null;
+  }).filter(Boolean);
+  if(payload.length){
+   const {error:saveError}=await nxStudentClient.from('student_lesson_progress').upsert(payload,{onConflict:'user_id,course_slug,lesson_key'});
+   if(saveError)throw saveError;
+  }
+ }catch(err){console.warn('NEXORA cloud progress restore:',err);}
+ finally{window.__nxProgressSyncing=false;window.__nxProgressLoaded=true;}
+}
 const ICDL_TITLES=[
 "مقدمة الكورس ومحاوره وفق المنهج الحديث",
 "أساسيات الحاسب الآلي – مفاهيم نظرية 1",
@@ -269,10 +327,11 @@ function lessonPage(id){
   if(ls[i-1])h+=`<a class="btn" href="#/l/${ls[i-1].id}">${lang==='ar'?'→':'←'} ${t('prev')}</a>`;
   if(ls[i+1])h+=`<a class="btn" href="#/l/${ls[i+1].id}">${t('next')} ${lang==='ar'?'←':'→'}</a>`;
   h+=`</div>`;app.innerHTML=h;
-  document.getElementById('dn').onclick=()=>{done.has(l.id)?done.delete(l.id):done.add(l.id);sv('nx_done',[...done]);tryIssue(l.c);lessonPage(id)};
+  document.getElementById('dn').onclick=()=>{done.has(l.id)?done.delete(l.id):done.add(l.id);sv('nx_done',[...done]);const owner=localStorage.getItem('nx_progress_owner');if(owner)sv('nx_done_'+owner,[...done]);nxSaveLessonProgress(l,done.has(l.id));tryIssue(l.c);lessonPage(id)};
   const watch=document.getElementById('watchVideo');if(watch)watch.onclick=()=>{const mount=document.getElementById('videoMount');const frame=document.createElement('iframe');const playerHost='https://www.youtube.com';frame.src=v.url?v.url:(v.p?(playerHost+'/embed/videoseries?list='+encodeURIComponent(v.id)+'&rel=0&playsinline=1'):(playerHost+'/embed/'+encodeURIComponent(v.id)+'?rel=0&playsinline=1'+(v.s?'&start='+v.s:'')));frame.title=L(l,'t');frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.loading='eager';mount.replaceChildren(frame);mount.style.display='block';document.getElementById('videoGate').remove()};
   const r=document.getElementById('rst');if(r)r.onclick=()=>{delete custom[l.id];sv('nx_custom',custom);lessonPage(id)};
   const s=document.getElementById('sv');if(s)s.onclick=()=>{const u=document.getElementById('url').value,x=ytId(u);if(!x){document.getElementById('err').textContent=t('bad');return}custom[l.id]={id:x,s:ytStart(u)};sv('nx_custom',custom);lessonPage(id)};
+  if(window.__nxProgressLoaded)nxSaveLessonProgress(l,done.has(l.id));
 }
 function quizPage(id){
   const c=course(id);const qs=DATA.questions.filter(q=>q.c===id);
@@ -280,8 +339,8 @@ function quizPage(id){
   qs.forEach((q,i)=>{h+=`<div class="q"><b>${i+1}. ${esc(L(q,'q'))}</b>`+(lang==='ar'?q.oa:q.oe).map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join('')+`</div>`});
   h+=`<div class="row"><button class="pri" id="go">${t('submit')}</button></div>`;app.innerHTML=h;
   if(!qs.length){document.getElementById('go').disabled=true;document.getElementById('res').innerHTML=`<div class="box">لا توجد أسئلة متاحة لهذا الاختبار حاليًا.</div>`;return;}
-  document.getElementById('go').onclick=()=>{let ok=0;const unanswered=[];qs.forEach((q,i)=>{const sel=app.querySelector(`input[name=q${i}]:checked`);const card=app.querySelectorAll('.q')[i];card.classList.remove('missing');app.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{const lab=inp.parentElement;lab.classList.remove('good','bad');if(+inp.value===q.k)lab.classList.add('good');else if(inp.checked)lab.classList.add('bad')});if(!sel){unanswered.push(i+1);card.classList.add('missing')}else if(+sel.value===q.k)ok++});if(unanswered.length){document.getElementById('res').innerHTML=`<div class="box">${lang==='ar'?'لسه فيه أسئلة من غير إجابة: ':'Unanswered questions: '}${unanswered.join('، ')}. ${lang==='ar'?'اختاري إجابة لكل سؤال ثم اضغطي تسليم مرة تانية.':'Answer every question, then submit again.'}</div>`;return;}
-   const pc=Math.round(ok*100/qs.length);qbest[id]=Math.max(qbest[id]||0,pc);sv('nx_quiz',qbest);recordPass(id,pc);document.getElementById('res').innerHTML=`<div class="box"><h2>${t('score')}: ${ok}/${qs.length} (${pc}%)</h2>${certMsg(id,pc)}</div>`;window.scrollTo({top:0,behavior:'smooth'})};
+  document.getElementById('go').onclick=async()=>{let ok=0;const unanswered=[];qs.forEach((q,i)=>{const sel=app.querySelector(`input[name=q${i}]:checked`);const card=app.querySelectorAll('.q')[i];card.classList.remove('missing');app.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{const lab=inp.parentElement;lab.classList.remove('good','bad');if(+inp.value===q.k)lab.classList.add('good');else if(inp.checked)lab.classList.add('bad')});if(!sel){unanswered.push(i+1);card.classList.add('missing')}else if(+sel.value===q.k)ok++});if(unanswered.length){document.getElementById('res').innerHTML=`<div class="box">${lang==='ar'?'لسه فيه أسئلة من غير إجابة: ':'Unanswered questions: '}${unanswered.join('، ')}. ${lang==='ar'?'اختاري إجابة لكل سؤال ثم اضغطي تسليم مرة تانية.':'Answer every question, then submit again.'}</div>`;return;}
+   const pc=Math.round(ok*100/qs.length);qbest[id]=Math.max(qbest[id]||0,pc);sv('nx_quiz',qbest);recordPass(id,pc);const cloudSaved=await nxSaveQuizAttempt(id,pc);document.getElementById('res').innerHTML=`<div class="box"><h2>${t('score')}: ${ok}/${qs.length} (${pc}%)</h2>${certMsg(id,pc)}<p class="mut">${cloudSaved?'تم حفظ نتيجة الامتحان على حسابك 💜':'تم حفظ النتيجة على هذا الجهاز، وتعذرت المزامنة السحابية حاليًا.'}</p></div>`;window.scrollTo({top:0,behavior:'smooth'})};
 }
 
 /* ===== Certificates ===== */
@@ -433,6 +492,7 @@ function enterSite(name,username=''){
  document.getElementById('siteShell').style.display='block';
  document.getElementById('studentBadge').textContent=name;
  render();
+ nxSyncStudentProgress().then(()=>render());
 }
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -596,7 +656,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
     query('profiles','id,full_name,age,status,created_at',{order:'created_at',limit:300}),
     query('certificates','id,user_id,course_id,status,cert_number,student_name,course_title,score_pct,issued_at',{order:'issued_at',limit:500}),
     query('quiz_attempts','id,user_id,course_id,score_pct,passed,created_at',{order:'created_at',limit:500}),
-    query('lesson_progress','user_id,lesson_id,completed,last_position_seconds,updated_at',{order:'updated_at',limit:2000}),
+    query('student_lesson_progress','user_id,course_slug,lesson_key,lesson_title,completed,last_position_seconds,updated_at',{order:'updated_at',limit:4000}),
     query('enrollments','user_id,course_id,granted_at',{order:'granted_at',limit:1000})
    ]);
    window.__nxaData={courses:courses.data||[],lessons:lessons.data||[],students:students.data||[],certificates:certs.data||[],attempts:attempts.data||[],progress:progress.data||[],enrollments:enrollments.data||[]};
@@ -636,18 +696,17 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
    const coursesFor=u=>{
     const ids=new Set([
      ...d.enrollments.filter(x=>x.user_id===u.id).map(x=>x.course_id),
-     ...d.progress.filter(x=>x.user_id===u.id).map(x=>d.lessons.find(l=>l.id===x.lesson_id)?.course_id).filter(Boolean),
+     ...d.progress.filter(x=>x.user_id===u.id).map(x=>allCourses.find(c=>c.catalogId===x.course_slug)?.id).filter(Boolean),
      ...d.attempts.filter(x=>x.user_id===u.id).map(x=>x.course_id),
      ...d.certificates.filter(x=>x.user_id===u.id).map(x=>x.course_id)
     ]);
     return [...ids].map(id=>{
      const co=allCourses.find(c=>c.id===id);if(!co)return null;
-     const ls=d.lessons.filter(l=>l.course_id===id);
-     const localLs=window.NEXORA_LESSONS.filter(l=>l.c===id);
-     const lessonRows=ls.length?ls:localLs;
-     const doneIds=new Set(d.progress.filter(p=>p.user_id===u.id&&p.completed&&lessonRows.some(l=>l.id===p.lesson_id)).map(p=>p.lesson_id));
-     const total=lessonRows.length,done=doneIds.size,pct=total?Math.round(done/total*100):0;
-     const latest=d.progress.filter(p=>p.user_id===u.id&&ls.some(l=>l.id===p.lesson_id)).map(p=>p.updated_at).filter(Boolean).sort().pop();
+     const localLs=window.NEXORA_LESSONS.filter(l=>l.c===co.catalogId);
+     const pRows=d.progress.filter(p=>p.user_id===u.id&&p.course_slug===co.catalogId);
+     const doneIds=new Set(pRows.filter(p=>p.completed).map(p=>p.lesson_key));
+     const total=localLs.length,done=doneIds.size,pct=total?Math.round(done/total*100):0;
+     const latest=pRows.map(p=>p.updated_at).filter(Boolean).sort().pop();
      const cc=d.certificates.filter(c=>c.user_id===u.id&&c.course_id===id&&c.status==='valid');
      return {co,total,done,pct,latest,certs:cc};
     }).filter(Boolean);
