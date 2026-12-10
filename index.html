@@ -632,11 +632,14 @@ async function startExperience(){
  document.getElementById('splash').style.display='grid';
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('siteShell').style.display='none';
- // Ignore the legacy logout flag left by older builds; only a logout made by this build blocks automatic restore.
- // The student name is cleared only by an intentional logout. Ignore stale logout flags from older builds.
- const explicitlyLoggedOut=!localStorage.getItem('nx_student_name');
- const localName=localStorage.getItem('nx_student_name');
+ // Recover the student name from the private device credential if the standalone
+ // app/browser storage lost the separate display-name key.
  const credential=nxReadStudentCredential();
+ const savedName=localStorage.getItem('nx_student_name');
+ const localName=nxNormalizeName(savedName||credential?.name||'');
+ if(!savedName&&localName) localStorage.setItem('nx_student_name',localName);
+ // A stale logout marker must not override a recoverable saved account.
+ const explicitlyLoggedOut=!localName;
  if(!explicitlyLoggedOut){
   // Restore the persisted Supabase session first. A profile lookup/network
   // error must not prevent the device credential fallback below.
