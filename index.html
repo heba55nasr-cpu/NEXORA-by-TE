@@ -276,9 +276,10 @@ function lessonPage(id){
 }
 function quizPage(id){
   const c=course(id);const qs=DATA.questions.filter(q=>q.c===id);
-  let h=`<a class="back-home" href="#/c/${id}" aria-label="${lang==='ar'?'العودة للكورس':'Back to course'}" title="${lang==='ar'?'العودة للكورس':'Back to course'}">${lang==='ar'?'→':'←'}</a><h1>📝 ${t('quiz')}</h1><p class="mut">15 سؤالًا · 15 questions</p><div id="res"></div>`;
+  let h=`<a class="back-home" href="#/c/${id}" aria-label="${lang==='ar'?'العودة للكورس':'Back to course'}" title="${lang==='ar'?'العودة للكورس':'Back to course'}">${lang==='ar'?'→':'←'}</a><h1>📝 ${t('quiz')}</h1><p class="mut">${qs.length} ${lang==='ar'?'سؤالًا':'questions'}</p><div id="res"></div>`;
   qs.forEach((q,i)=>{h+=`<div class="q"><b>${i+1}. ${esc(L(q,'q'))}</b>`+(lang==='ar'?q.oa:q.oe).map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join('')+`</div>`});
   h+=`<div class="row"><button class="pri" id="go">${t('submit')}</button></div>`;app.innerHTML=h;
+  if(!qs.length){document.getElementById('go').disabled=true;document.getElementById('res').innerHTML=`<div class="box">لا توجد أسئلة متاحة لهذا الاختبار حاليًا.</div>`;return;}
   document.getElementById('go').onclick=()=>{let ok=0;qs.forEach((q,i)=>{const sel=app.querySelector(`input[name=q${i}]:checked`);app.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{const lab=inp.parentElement;lab.classList.remove('good','bad');if(+inp.value===q.k)lab.classList.add('good');else if(inp.checked)lab.classList.add('bad')});if(sel&&+sel.value===q.k)ok++});
    const pc=Math.round(ok*100/qs.length);qbest[id]=Math.max(qbest[id]||0,pc);sv('nx_quiz',qbest);recordPass(id,pc);document.getElementById('res').innerHTML=`<div class="box"><h2>${t('score')}: ${ok}/${qs.length} (${pc}%)</h2>${certMsg(id,pc)}</div>`;window.scrollTo({top:0,behavior:'smooth'})};
 }
@@ -380,7 +381,7 @@ function accountPage(){
     <p class="mut" style="margin:8px 0">اسم المستخدم: <strong dir="ltr">${esc(username||'—')}</strong></p>
     <p class="mut">حسابك محفوظ على هذا الجهاز. استعادة الحساب على جهاز آخر تحتاج وسيلة دخول أو استرداد إضافية.</p>
     <div id="accountMessage" class="mut" aria-live="polite" style="margin-top:8px"></div><div class="row"><button class="pri" id="saveAccountName" type="button">حفظ الاسم</button></div><div class="row" style="margin-top:14px"><button class="btn" id="accountLogout" type="button">تسجيل الخروج</button></div>
-    <p class="mut">بيانات تسجيل الدخول مرتبطة بحسابك ويمكنك استخدامه من جهاز آخر. مزامنة تقدم الدروس والشهادات بين الأجهزة هي الخطوة التالية.</p></section>
+    </section>
     <h2>🏆 كل شهاداتي (${all.length})</h2>`;
   if(!all.length)h+=`<div class="box">${tc('none')}</div>`;
   else h+=`<div class="grid">`+all.map(({c,co})=>`<a class="card" href="#/cert/${co.id}/${encodeURIComponent(c.no)}" style="--c:${co.ac}"><div class="ic">🏆</div><h2 style="margin:.5em 0 .1em">${esc(L(co,'t'))}</h2><div class="mut">${tc('score')}: ${c.score}%<br>${tc('date')}: ${c.date}<br>${tc('no')}: ${c.no}</div></a>`).join('')+`</div>`;
