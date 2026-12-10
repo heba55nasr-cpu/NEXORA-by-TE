@@ -137,7 +137,7 @@ input[type=text]{font:inherit;width:100%;background:var(--bg);color:var(--tx);bo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
 <script>
-// Build marker: persistent student entry fallback with PWA cache v58.
+// Build marker: session-scoped logout marker and persistent PWA student entry v59.
 const NX_SUPABASE_URL='https://rnsqlxytnduplhyknopm.supabase.co';
 const NX_SUPABASE_KEY='sb_publishable_ay1xrYN1WR1-y1miDgjqQQ_njdU_Np8';
 const nxStudentClient=window.supabase.createClient(NX_SUPABASE_URL,NX_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -574,6 +574,7 @@ function enterSite(name,username=''){
  if(username)localStorage.setItem('nx_student_username',username);
  localStorage.removeItem('nx_student_logged_out');
  localStorage.removeItem('nx_student_logout_v2');
+ try{sessionStorage.removeItem('nx_student_logout_session')}catch{}
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('splash').style.display='none';
  document.getElementById('siteShell').style.display='block';
@@ -624,6 +625,7 @@ async function logoutStudent(){
  localStorage.removeItem('nx_student_name');
  localStorage.setItem('nx_student_logged_out','1');
  localStorage.setItem('nx_student_logout_v2','1');
+ try{sessionStorage.setItem('nx_student_logout_session','1')}catch{}
  showLogin();
  document.getElementById('studentName').value='';
  document.getElementById('loginError').textContent='اكتبي نفس اسمك الثلاثي للعودة إلى حسابك.';
@@ -639,7 +641,7 @@ async function startExperience(){
  const localName=nxNormalizeName(savedName||credential?.name||'');
  if(!savedName&&localName) localStorage.setItem('nx_student_name',localName);
  // A stale logout marker must not override a recoverable saved account.
- const explicitlyLoggedOut=localStorage.getItem('nx_student_logged_out')==='1'||localStorage.getItem('nx_student_logout_v2')==='1';
+ const explicitlyLoggedOut=(()=>{try{return sessionStorage.getItem('nx_student_logout_session')==='1'}catch{return false}})();
  if(!explicitlyLoggedOut){
   // Restore the persisted Supabase session first. A profile lookup/network
   // error must not prevent the device credential fallback below.
