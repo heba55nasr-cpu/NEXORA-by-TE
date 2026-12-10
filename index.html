@@ -374,9 +374,16 @@ async function nxSyncCertificates(){
    if(!courseRow?.id||!courseRow.slug)continue;
    const co=DATA.courses.find(x=>x.id===courseRow.slug);
    if(!co)continue;
-   const {data:existing,error:findError}=await nxStudentClient.from('certificates').select('id,cert_number').eq('user_id',userId).eq('course_id',courseRow.id).limit(1).maybeSingle();
+   const {data:existing,error:findError}=await nxStudentClient.from('certificates').select('id,cert_number,student_name,score_pct,issued_at,status').eq('user_id',userId).eq('course_id',courseRow.id).eq('status','valid').limit(1).maybeSingle();
    if(findError)throw findError;
    let local=(Array.isArray(certHistory[co.id])?certHistory[co.id]:[]).find(x=>x&&x.no);
+   if(existing){
+    const cloudCert={no:existing.cert_number,name:existing.student_name||studentName,score:Number(existing.score_pct)||0,date:String(existing.issued_at||new Date().toISOString()).slice(0,10),course:co.id};
+    if(!Array.isArray(certHistory[co.id]))certHistory[co.id]=[];
+    if(!certHistory[co.id].some(x=>x&&x.no===cloudCert.no))certHistory[co.id].push(cloudCert);
+    certs[co.id]=cloudCert;
+    local=cloudCert;
+   }
    if(!local&&certs[co.id])local=certs[co.id];
    if(!local){
     local={no:newCertNo(),name:studentName,score:Number(attempt.score_pct)||0,date:String(attempt.created_at||new Date().toISOString()).slice(0,10),course:co.id};
