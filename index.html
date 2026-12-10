@@ -469,35 +469,45 @@ async function startExperience(){
  const explicitlyLoggedOut=localStorage.getItem('nx_student_logged_out')==='1';
  const localName=localStorage.getItem('nx_student_name');
  const credential=nxReadStudentCredential();
- try{
-  if(!explicitlyLoggedOut){
+ if(!explicitlyLoggedOut){
+  // Restore the persisted Supabase session first. A profile lookup/network
+  // error must not prevent the device credential fallback below.
+  try{
    const {data,error}=await nxStudentClient.auth.getSession();
    if(error)throw error;
    if(data?.session){
     const verified=await nxStudentClient.auth.getUser(data.session.access_token);
     if(!verified.error&&verified.data?.user){
      const {data:profile,error:profileError}=await nxStudentClient.from('profiles').select('full_name,username').eq('id',verified.data.user.id).maybeSingle();
-     if(profileError)throw profileError;
-     const name=nxNormalizeName(profile?.full_name||verified.data.user.user_metadata?.full_name||localName);
-     if(name.split(' ').length===3){enterSite(name,profile?.username||credential?.username||'');return;}
+     if(!profileError){
+      const name=nxNormalizeName(profile?.full_name||verified.data.user.user_metadata?.full_name||localName);
+      if(name.split(' ').length===3){enterSite(name,profile?.username||credential?.username||'');return;}
+     }else console.warn('NEXORA profile restore:',profileError);
     }
    }
-   if(credential?.username&&credential?.secret){
+  }catch(err){console.warn('NEXORA saved session restore:',err);}
+  // Fall back to the private device credential even if getSession or the
+  // profile lookup failed; this avoids asking for the name on every return.
+  if(credential?.username&&credential?.secret){
+   try{
     const signed=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
     await nxSetStudentSession(signed);
     enterSite(signed.name||credential.name,signed.username||credential.username);
     return;
-   }
-   if(!localStorage.getItem('nx_student_username')&&localName&&localName.split(' ').length===3){
+   }catch(err){console.warn('NEXORA saved credential restore:',err);}
+  }
+  // Legacy local-only accounts are upgraded only when no prior server username exists.
+  if(!credential?.username&&!localStorage.getItem('nx_student_username')&&localName&&localName.split(' ').length===3){
+   try{
     const secret=nxRandomSecret();
     const created=await nxStudentRequest({action:'register',name:localName,password:secret});
     localStorage.setItem('nx_student_auth_v1',JSON.stringify({username:created.username,secret,name:created.name||localName}));
     await nxSetStudentSession(created);
     enterSite(created.name||localName,created.username||'');
     return;
-   }
+   }catch(err){console.warn('NEXORA legacy account upgrade:',err);}
   }
- }catch(err){console.warn('NEXORA student session:',err);}
+ }
  if(localName)document.getElementById('studentName').value=localName;
  if(explicitlyLoggedOut||localName||credential||localStorage.getItem('nx_student_username'))showLogin();
  if(!credential&&localStorage.getItem('nx_student_username'))document.getElementById('loginError').textContent='الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.';
