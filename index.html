@@ -341,7 +341,7 @@ function quizPage(id){
   h+=`<div class="row"><button class="pri" id="go">${t('submit')}</button></div>`;app.innerHTML=h;
   if(!qs.length){document.getElementById('go').disabled=true;document.getElementById('res').innerHTML=`<div class="box">لا توجد أسئلة متاحة لهذا الاختبار حاليًا.</div>`;return;}
   document.getElementById('go').onclick=async()=>{let ok=0;const unanswered=[];qs.forEach((q,i)=>{const sel=app.querySelector(`input[name=q${i}]:checked`);const card=app.querySelectorAll('.q')[i];card.classList.remove('missing');app.querySelectorAll(`input[name=q${i}]`).forEach(inp=>{const lab=inp.parentElement;lab.classList.remove('good','bad');if(+inp.value===q.k)lab.classList.add('good');else if(inp.checked)lab.classList.add('bad')});if(!sel){unanswered.push(i+1);card.classList.add('missing')}else if(+sel.value===q.k)ok++});if(unanswered.length){document.getElementById('res').innerHTML=`<div class="box">${lang==='ar'?'لسه فيه أسئلة من غير إجابة: ':'Unanswered questions: '}${unanswered.join('، ')}. ${lang==='ar'?'اختاري إجابة لكل سؤال ثم اضغطي تسليم مرة تانية.':'Answer every question, then submit again.'}</div>`;return;}
-   const pc=Math.round(ok*100/qs.length);qbest[id]=Math.max(qbest[id]||0,pc);sv('nx_quiz',qbest);recordPass(id,pc);const cloudSaved=await nxSaveQuizAttempt(id,pc);document.getElementById('res').innerHTML=`<div class="box"><h2>${t('score')}: ${ok}/${qs.length} (${pc}%)</h2>${certMsg(id,pc)}<p class="mut">${cloudSaved?'تم حفظ نتيجة الامتحان على حسابك 💜':'تم حفظ النتيجة على هذا الجهاز، وتعذرت المزامنة السحابية حاليًا.'}</p></div>`;window.scrollTo({top:0,behavior:'smooth'})};
+   const pc=Math.round(ok*100/qs.length);qbest[id]=Math.max(qbest[id]||0,pc);sv('nx_quiz',qbest);recordPass(id,pc);const cloudSaved=await nxSaveQuizAttempt(id,pc);if(cloudSaved)await nxSyncCertificates();document.getElementById('res').innerHTML=`<div class="box"><h2>${t('score')}: ${ok}/${qs.length} (${pc}%)</h2>${certMsg(id,pc)}<p class="mut">${cloudSaved?'تم حفظ نتيجة الامتحان على حسابك 💜':'تم حفظ النتيجة على هذا الجهاز، وتعذرت المزامنة السحابية حاليًا.'}</p></div>`;window.scrollTo({top:0,behavior:'smooth'})};
 }
 
 /* ===== Certificates ===== */
@@ -361,28 +361,42 @@ function tryIssue(id){if(certs[id])return certs[id];const s=certStatus(id);if(s.
 async function nxSyncCertificates(){
  try{
   const {data,error}=await nxStudentClient.auth.getUser();
-  if(error||!data?.user)return false;
-  const all=[];
-  DATA.courses.forEach(co=>{
-   const list=Array.isArray(certHistory[co.id])?certHistory[co.id]:(certs[co.id]?[certs[co.id]]:[]);
-   list.forEach(c=>{if(c&&c.no&&!all.some(x=>x.no===c.no))all.push({...c,course:co.id,courseTitle:L(co,'t')})});
-  });
-  for(const c of all){
-   const {data:existing,error:findError}=await nxStudentClient.from('certificates').select('id').eq('cert_number',c.no).maybeSingle();
-   if(findError)throw findError;
-   if(existing)continue;
-   const {data:courseRow,error:courseError}=await nxStudentClient.from('courses').select('id').eq('slug',c.course).maybeSingle();
+  if(error||!data?.user)throw error||new Error('Student session unavailable');
+  const userId=data.user.id;
+  const {data:profile,error:profileError}=await nxStudentClient.from('profiles').select('full_name').eq('id',userId).maybeSingle();
+  if(profileError)throw profileError;
+  const studentName=localStorage.getItem('nx_student_name')||profile?.full_name||'';
+  const {data:attempts,error:attemptError}=await nxStudentClient.from('quiz_attempts').select('course_id,score_pct,created_at').eq('user_id',userId).eq('passed',true).order('created_at',{ascending:true});
+  if(attemptError)throw attemptError;
+  for(const attempt of (attempts||[])){
+   const {data:courseRow,error:courseError}=await nxStudentClient.from('courses').select('id,slug,title,title_ar,title_en').eq('id',attempt.course_id).maybeSingle();
    if(courseError)throw courseError;
-   if(!courseRow?.id)continue;
-   const {error:insertError}=await nxStudentClient.from('certificates').insert({
-    cert_number:c.no,user_id:data.user.id,course_id:courseRow.id,
-    student_name:c.name||localStorage.getItem('nx_student_name')||'',
-    course_title:c.courseTitle||c.course,score_pct:Number(c.score)||0,
-    issued_at:c.date?new Date(c.date+'T12:00:00').toISOString():new Date().toISOString(),
-    status:'valid'
-   });
-   if(insertError)throw insertError;
+   if(!courseRow?.id||!courseRow.slug)continue;
+   const co=DATA.courses.find(x=>x.id===courseRow.slug);
+   if(!co)continue;
+   const {data:existing,error:findError}=await nxStudentClient.from('certificates').select('id,cert_number').eq('user_id',userId).eq('course_id',courseRow.id).limit(1).maybeSingle();
+   if(findError)throw findError;
+   let local=(Array.isArray(certHistory[co.id])?certHistory[co.id]:[]).find(x=>x&&x.no);
+   if(!local&&certs[co.id])local=certs[co.id];
+   if(!local){
+    local={no:newCertNo(),name:studentName,score:Number(attempt.score_pct)||0,date:String(attempt.created_at||new Date().toISOString()).slice(0,10),course:co.id};
+    if(!Array.isArray(certHistory[co.id]))certHistory[co.id]=[];
+    certHistory[co.id].push(local);certs[co.id]=local;
+    sv('nx_cert_history',certHistory);sv('nx_certs',certs);
+   }
+   if(!existing){
+    const {error:insertError}=await nxStudentClient.from('certificates').insert({
+     cert_number:local.no,user_id:userId,course_id:courseRow.id,
+     student_name:local.name||studentName||'NEXORA Student',
+     course_title:L(co,'t')||courseRow.title_ar||courseRow.title_en||courseRow.title||courseRow.slug,
+     score_pct:Number(local.score??attempt.score_pct)||0,
+     issued_at:local.date?new Date(local.date+'T12:00:00').toISOString():attempt.created_at||new Date().toISOString(),
+     status:'valid'
+    });
+    if(insertError)throw insertError;
+   }
   }
+  sv('nx_cert_history',certHistory);sv('nx_certs',certs);
   return true;
  }catch(err){console.warn('NEXORA certificate sync:',err);return false;}
 }
