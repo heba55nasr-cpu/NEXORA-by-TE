@@ -682,7 +682,7 @@ async function startExperience(){
  if(localName)document.getElementById('studentName').value=localName;
  if(explicitlyLoggedOut||localName||credential||localStorage.getItem('nx_student_username'))showLogin();
  if(!credential&&localStorage.getItem('nx_student_username'))document.getElementById('loginError').textContent='الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.';
- else setTimeout(showLogin,2600);
+ // Do not delay-show login: that timer can fire after a successful sign-in and hide the home page.
 }
 setLang= setLang; // retain the selected language preference
 startExperience();
