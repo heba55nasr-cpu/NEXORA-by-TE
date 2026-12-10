@@ -308,35 +308,46 @@ function certMsg(id,pc){const c=certs[id];
   if(pc<PASS)return `<p class="mut">${tc('need')} ${PASS}% ${tc('toPass')}</p>`;
   return `<p>${tc('passedMore')} ${tc('unlock')}</p><a class="btn pri" href="#/cert/${id}">🏆 ${tc('open')}</a>`}
 const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+async function ensureQrLibrary(){
+  if(window.QRCode?.toDataURL)return;
+  await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
+    script.onload=resolve;script.onerror=()=>reject(new Error('تعذر تحميل مكتبة الباركود.'));
+    document.head.appendChild(script);
+  });
+  if(!window.QRCode?.toDataURL)throw new Error('مكتبة الباركود غير جاهزة.');
+}
 async function drawCert(c){
-  let gv=false;try{gv=(await document.fonts.load('100px "Great Vibes"')).length>0;await document.fonts.load('700 80px Amiri')}catch{}
+  let gv=false;
+  try{
+    await document.fonts.load('400 118px "Great Vibes"');
+    await document.fonts.load('700 80px Amiri');
+    await document.fonts.ready;
+    gv=document.fonts.check('400 118px "Great Vibes"');
+  }catch(err){console.warn('Certificate fonts:',err)}
   const cv=document.createElement('canvas');cv.width=1536;cv.height=1024;const x=cv.getContext('2d');
   x.drawImage(await loadImg(CERT_BG),0,0,1536,1024);
   x.textAlign='center';x.textBaseline='alphabetic';
   const RED='#e11d1d',INK='#14101f';
-  const fit=(txt,font,max)=>{let s=parseInt(font.match(/(\d+)px/)[1]);x.font=font.replace(/\d+px/,s+'px');while(x.measureText(txt).width>max&&s>20){s-=2;x.font=font.replace(/\d+px/,s+'px')}};
-  // student name
-  const ar=/[\u0600-\u06FF]/.test(c.name);x.fillStyle=RED;
+  const fit=(txt,font,max)=>{let size=parseInt(font.match(/(\\d+)px/)[1]);x.font=font.replace(/\\d+px/,size+'px');while(x.measureText(txt).width>max&&size>20){size-=2;x.font=font.replace(/\\d+px/,size+'px')}};
+  // Latin student names use the same flowing Great Vibes script as the reference.
+  // Arabic names retain a legible Arabic typeface because Great Vibes has no Arabic glyphs.
+  const ar=/[\\u0600-\\u06FF]/.test(c.name);x.fillStyle=RED;
   if(ar){x.direction='rtl';fit(c.name,'700 92px Amiri,"Noto Naskh Arabic","Traditional Arabic",serif',860);x.fillText(c.name,768,552);x.direction='ltr'}
-  else if(gv){fit(c.name,'118px "Great Vibes",cursive',900);x.fillText(c.name,768,552)}
-  else{fit(c.name,'italic 700 80px Georgia,"Times New Roman",serif',900);x.fillText(c.name,768,556)}
+  else if(gv){fit(c.name,'400 118px "Great Vibes",cursive',900);x.fillText(c.name,768,552)}
+  else{throw new Error('خط Great Vibes لم يتم تحميله؛ أعيدي فتح الشهادة بعد الاتصال بالإنترنت.')}
   x.fillStyle=RED;x.fillRect(310,579,925,3);
-  // course name
   x.fillStyle=INK;fit(CERTN[c.course]||'Course','700 44px "Times New Roman",Georgia,serif',900);x.fillText(CERTN[c.course]||'Course',768,674);
-  // score
   x.fillStyle=RED;x.textAlign='left';x.font='700 46px "Times New Roman",Georgia,serif';x.fillText(c.score+'%',1012,720);
-  // date + number
   x.textAlign='center';x.fillStyle=INK;x.font='28px "Times New Roman",Georgia,serif';x.fillText(c.date,662,915);x.fillText(c.no,980,915);
-  // QR code opens the official NEXORA learning platform
-  try{
-    if(window.QRCode?.toDataURL){
-      const qrUrl=await QRCode.toDataURL('https://heba55nasr-cpu.github.io/NEXORA-by-TE/',{width:240,margin:1,errorCorrectionLevel:'H',color:{dark:'#160d2b',light:'#ffffff'}});
-      const qr=await loadImg(qrUrl);
-      x.fillStyle='#ffffff';x.fillRect(1280,755,174,190);
-      x.drawImage(qr,1292,765,150,150);
-      x.fillStyle=INK;x.font='bold 20px Arial,sans-serif';x.textAlign='center';x.fillText('OPEN NEXORA',1367,934);
-    }
-  }catch(err){console.warn('Certificate QR code could not be generated',err)}
+  // Every certificate gets a QR code that opens the official GitHub Pages platform.
+  await ensureQrLibrary();
+  const qrUrl=await QRCode.toDataURL('https://heba55nasr-cpu.github.io/NEXORA-by-TE/',{width:240,margin:1,errorCorrectionLevel:'H',color:{dark:'#160d2b',light:'#ffffff'}});
+  const qr=await loadImg(qrUrl);
+  x.fillStyle='#ffffff';x.fillRect(1280,755,174,190);
+  x.drawImage(qr,1292,765,150,150);
+  x.fillStyle=INK;x.font='bold 20px Arial,sans-serif';x.textAlign='center';x.fillText('OPEN NEXORA',1367,934);
   return cv;
 }
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
