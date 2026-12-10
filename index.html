@@ -438,6 +438,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  error.textContent='';btn.disabled=true;btn.textContent='جاري تجهيز حسابك...';
  try{
   let data,credential=nxReadStudentCredential();
+  if(!credential?.username&&localStorage.getItem('nx_student_username'))throw new Error('الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.');
   if(credential?.username&&credential?.secret){
    if(nxNormalizeName(credential.name).toLocaleLowerCase()!==name.toLocaleLowerCase())throw new Error('هذا الجهاز مرتبط بالحساب المسجل سابقًا. اكتبي نفس الاسم الموجود في حسابك.');
    data=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
@@ -487,7 +488,7 @@ async function startExperience(){
     enterSite(signed.name||credential.name,signed.username||credential.username);
     return;
    }
-   if(localName&&localName.split(' ').length===3){
+   if(!localStorage.getItem('nx_student_username')&&localName&&localName.split(' ').length===3){
     const secret=nxRandomSecret();
     const created=await nxStudentRequest({action:'register',name:localName,password:secret});
     localStorage.setItem('nx_student_auth_v1',JSON.stringify({username:created.username,secret,name:created.name||localName}));
@@ -498,7 +499,8 @@ async function startExperience(){
   }
  }catch(err){console.warn('NEXORA student session:',err);}
  if(localName)document.getElementById('studentName').value=localName;
- if(explicitlyLoggedOut||localName||credential){showLogin();}
+ if(explicitlyLoggedOut||localName||credential||localStorage.getItem('nx_student_username'))showLogin();
+ if(!credential&&localStorage.getItem('nx_student_username'))document.getElementById('loginError').textContent='الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.';
  else setTimeout(showLogin,2600);
 }
 setLang= setLang; // retain the selected language preference
