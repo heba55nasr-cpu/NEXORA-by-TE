@@ -573,6 +573,7 @@ function enterSite(name,username=''){
  localStorage.setItem('nx_student_name',name);
  if(username)localStorage.setItem('nx_student_username',username);
  localStorage.removeItem('nx_student_logged_out');
+ localStorage.removeItem('nx_student_logout_v2');
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('splash').style.display='none';
  document.getElementById('siteShell').style.display='block';
@@ -622,6 +623,7 @@ async function logoutStudent(){
  try{await nxStudentClient.auth.signOut()}catch(err){console.warn('NEXORA sign out:',err)}
  localStorage.removeItem('nx_student_name');
  localStorage.setItem('nx_student_logged_out','1');
+ localStorage.setItem('nx_student_logout_v2','1');
  showLogin();
  document.getElementById('studentName').value='';
  document.getElementById('loginError').textContent='اكتبي نفس اسمك الثلاثي للعودة إلى حسابك.';
@@ -630,7 +632,8 @@ async function startExperience(){
  document.getElementById('splash').style.display='grid';
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('siteShell').style.display='none';
- const explicitlyLoggedOut=localStorage.getItem('nx_student_logged_out')==='1';
+ // Ignore the legacy logout flag left by older builds; only a logout made by this build blocks automatic restore.
+ const explicitlyLoggedOut=localStorage.getItem('nx_student_logout_v2')==='1';
  const localName=localStorage.getItem('nx_student_name');
  const credential=nxReadStudentCredential();
  if(!explicitlyLoggedOut){
