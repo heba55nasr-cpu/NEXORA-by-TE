@@ -668,9 +668,23 @@ async function startExperience(){
   // profile lookup failed; this avoids asking for the name on every return.
   if(credential?.username&&credential?.secret){
    try{
-    const signed=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
+    let signed;
+    try{
+     signed=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
+    }catch(loginError){
+     // Only a definitive 401 permits replacing a deleted/invalid saved account.
+     // Network/server errors must never trigger automatic account creation.
+     if(loginError.status!==401)throw loginError;
+     await nxStudentClient.auth.signOut().catch(()=>{});
+     localStorage.removeItem('nx_student_auth_v1');
+     localStorage.removeItem('nx_student_username');
+     const secret=nxRandomSecret();
+     signed=await nxStudentRequest({action:'register',name:localName,password:secret});
+     credential={username:signed.username,secret,name:signed.name||localName};
+     localStorage.setItem('nx_student_auth_v1',JSON.stringify(credential));
+    }
     await nxSetStudentSession(signed);
-    enterSite(signed.name||credential.name,signed.username||credential.username);
+    enterSite(signed.name||credential.name,signed.username||credential.username||'');
     return;
    }catch(err){console.warn('NEXORA saved credential restore:',err);}
   }
