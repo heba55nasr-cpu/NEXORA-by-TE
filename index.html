@@ -550,7 +550,17 @@ function nxReadStudentCredential(){try{return JSON.parse(localStorage.getItem('n
 function nxRandomSecret(){const bytes=crypto.getRandomValues(new Uint8Array(32));return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
 async function nxStudentRequest(payload){
  const {data,error}=await nxStudentClient.functions.invoke('nexora-student-access',{body:payload});
- if(error)throw new Error(data?.error||error.message||'تعذر الاتصال بخدمة الحسابات.');
+ if(error){
+  let serverMessage=data?.error||'';
+  const status=Number(error.context?.status||error.status||0);
+  try{
+   const response=error.context?.clone?.();
+   if(response){const body=await response.json();serverMessage=body?.error||serverMessage;}
+  }catch{}
+  const failure=new Error(serverMessage||error.message||'تعذر الاتصال بخدمة الحسابات.');
+  failure.status=status;
+  throw failure;
+ }
  if(!data?.ok||!data.session?.access_token||!data.session?.refresh_token)throw new Error(data?.error||'لم تكتمل عملية الحساب.');
  return data;
 }
@@ -581,7 +591,21 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
   if(!credential?.username&&localStorage.getItem('nx_student_username'))throw new Error('الحساب السابق يحتاج إعادة ربط آمنة. لم ننشئ حسابًا جديدًا حتى لا تتكرر بياناتك.');
   if(credential?.username&&credential?.secret){
    if(nxNormalizeName(credential.name).toLocaleLowerCase()!==name.toLocaleLowerCase())throw new Error('هذا الجهاز مرتبط بالحساب المسجل سابقًا. اكتبي نفس الاسم الموجود في حسابك.');
-   data=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
+   try{
+    data=await nxStudentRequest({action:'login',identifier:credential.username,password:credential.secret});
+   }catch(loginError){
+    // A 401 here means the saved device credential points to an account that
+    // no longer exists (for example, a cleared test account). Re-register this
+    // same device/name instead of leaving the student stuck on a generic error.
+    if(loginError.status!==401)throw loginError;
+    await nxStudentClient.auth.signOut().catch(()=>{});
+    localStorage.removeItem('nx_student_auth_v1');
+    localStorage.removeItem('nx_student_username');
+    const secret=nxRandomSecret();
+    data=await nxStudentRequest({action:'register',name,password:secret});
+    credential={username:data.username,secret,name:data.name||name};
+    localStorage.setItem('nx_student_auth_v1',JSON.stringify(credential));
+   }
    if(nxNormalizeName(data.name).toLocaleLowerCase()!==name.toLocaleLowerCase())throw new Error('الاسم لا يطابق الحساب المحفوظ على هذا الجهاز.');
   }else{
    const secret=nxRandomSecret();
