@@ -633,7 +633,8 @@ async function startExperience(){
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('siteShell').style.display='none';
  // Ignore the legacy logout flag left by older builds; only a logout made by this build blocks automatic restore.
- const explicitlyLoggedOut=localStorage.getItem('nx_student_logout_v2')==='1';
+ // The student name is cleared only by an intentional logout. Ignore stale logout flags from older builds.
+ const explicitlyLoggedOut=!localStorage.getItem('nx_student_name');
  const localName=localStorage.getItem('nx_student_name');
  const credential=nxReadStudentCredential();
  if(!explicitlyLoggedOut){
