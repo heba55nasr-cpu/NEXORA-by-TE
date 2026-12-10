@@ -358,7 +358,35 @@ function newCertNo(){let x;do{x='NX-'+new Date().getFullYear()+'-'+String(Math.f
 function certStatus(id){const p=progress(id);const ps=passes[id];return{n:p.n,t:p.t,lessonsOk:true,passed:!!ps,score:ps?ps.score:null}}
 function saveCert(id,score,date){const c={no:newCertNo(),name:localStorage.getItem('nx_student_name')||'',score,date,course:id};if(!Array.isArray(certHistory[id]))certHistory[id]=certs[id]?[certs[id]]:[];certHistory[id].push(c);certs[id]=c;sv('nx_cert_history',certHistory);sv('nx_certs',certs);return c}
 function tryIssue(id){if(certs[id])return certs[id];const s=certStatus(id);if(s.passed)return saveCert(id,passes[id].score,passes[id].date);return null}
-function recordPass(id,pc){if(pc<PASS)return;passes[id]={score:pc,date:today()};sv('nx_pass',passes);saveCert(id,pc,today())}
+async function nxSyncCertificates(){
+ try{
+  const {data,error}=await nxStudentClient.auth.getUser();
+  if(error||!data?.user)return false;
+  const all=[];
+  DATA.courses.forEach(co=>{
+   const list=Array.isArray(certHistory[co.id])?certHistory[co.id]:(certs[co.id]?[certs[co.id]]:[]);
+   list.forEach(c=>{if(c&&c.no&&!all.some(x=>x.no===c.no))all.push({...c,course:co.id,courseTitle:L(co,'t')})});
+  });
+  for(const c of all){
+   const {data:existing,error:findError}=await nxStudentClient.from('certificates').select('id').eq('cert_number',c.no).maybeSingle();
+   if(findError)throw findError;
+   if(existing)continue;
+   const {data:courseRow,error:courseError}=await nxStudentClient.from('courses').select('id').eq('slug',c.course).maybeSingle();
+   if(courseError)throw courseError;
+   if(!courseRow?.id)continue;
+   const {error:insertError}=await nxStudentClient.from('certificates').insert({
+    cert_number:c.no,user_id:data.user.id,course_id:courseRow.id,
+    student_name:c.name||localStorage.getItem('nx_student_name')||'',
+    course_title:c.courseTitle||c.course,score_pct:Number(c.score)||0,
+    issued_at:c.date?new Date(c.date+'T12:00:00').toISOString():new Date().toISOString(),
+    status:'valid'
+   });
+   if(insertError)throw insertError;
+  }
+  return true;
+ }catch(err){console.warn('NEXORA certificate sync:',err);return false;}
+}
+function recordPass(id,pc){if(pc<PASS)return;passes[id]={score:pc,date:today()};sv('nx_pass',passes);saveCert(id,pc,today())};nxSyncCertificates()
 function certPanel(id){const c=tryIssue(id)||certs[id];
   if(c)return `<a class="card" href="#/cert/${id}" style="margin-top:14px;border-color:var(--ok)"><b>🏆 ${tc('certReady')}</b><div class="mut">${tc('certView')}</div></a>`;
   const s=certStatus(id);const row=(ok,x)=>`<div class="cstat mut">${ok?'✅':'⬜'} <span>${x}</span></div>`;
@@ -427,6 +455,7 @@ async function certPage(id,no){
 async function achievementsPage(){
   const heading=lang==='ar';
   await nxSyncStudentProgress();
+  await nxSyncCertificates();
   DATA.courses.forEach(co=>{if(!Array.isArray(certHistory[co.id])&&certs[co.id])certHistory[co.id]=[certs[co.id]]});
   sv('nx_cert_history',certHistory);
   const rows=DATA.courses.map(co=>({co,p:progress(co.id),history:certHistory[co.id]||[],best:qbest[co.id]}));
