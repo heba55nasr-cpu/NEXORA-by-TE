@@ -52,4 +52,5 @@
     });
   });
   window.NEXORA_LANGUAGE_ACADEMY={courseIds:languages.map(x=>x.id),addedAt:"2026-12-22"};
+  if (typeof render === "function" && document.getElementById("siteShell")?.style.display !== "none") render();
 })();
