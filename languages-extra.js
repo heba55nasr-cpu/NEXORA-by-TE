@@ -82,7 +82,7 @@
     itCourse.da="كورس إيطالي متدرج من الصفر: الأبجدية والأرقام والنطق، ثم القواعد والمفردات والمحادثات، وصولًا إلى الماضي والمستقبل وكتابة فقرات متكاملة.";
     itCourse.de="A progressive Italian course from zero: alphabet, numbers and pronunciation, followed by grammar, vocabulary, conversations, past and future tenses, and connected writing.";
     DATA.lessons=DATA.lessons.filter(x=>!(x.c==="italian"));
-    itLessons.forEach((x,i)=>DATA.lessons.push({id:"italian-"+String(i+1).padStart(2,"0"),c:"italian",o:i+1,ma:modules[Math.floor(i/5)].ar,me:modules[Math.floor(i/5)].en,ta:x[0],te:x[1],ba:x[2],be:x[3],d:"20–30 دقيقة / 20–30 min",v:"",s:0}));
+    itLessons.forEach((x,i)=>DATA.lessons.push({id:"italian-"+String(i+1).padStart(2,"0"),c:"italian",o:i+1,ma:modules[Math.floor(i/5)].ar,me:modules[Math.floor(i/5)].en,ta:x[0],te:x[1],ba:x[2],be:x[3],d:"20–30 دقيقة / 20–30 min",v:"PLUcDBadaP5IUJYW6qn2jTH0Ik2EMvAPze",p:1,pi:i+2,s:0}));
   }
   const itQuiz = [
     ["كم عدد الحروف الأساسية في الأبجدية الإيطالية؟","How many core letters are in the Italian alphabet?",["21","26","28","30"],0],
