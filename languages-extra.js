@@ -1,6 +1,6 @@
 /* NEXORA LANGUAGE ACADEMY — seven additional language courses */
 (function(){
-  if (!window.DATA || !Array.isArray(DATA.courses) || !Array.isArray(DATA.lessons) || !Array.isArray(DATA.questions)) return;
+  if (typeof DATA === 'undefined' || !Array.isArray(DATA.courses) || !Array.isArray(DATA.lessons) || !Array.isArray(DATA.questions)) return;
   const modules = [
     {ar:"الوحدة الأولى: البداية والنطق",en:"Unit 1: Foundations and pronunciation"},
     {ar:"الوحدة الثانية: بناء الجمل",en:"Unit 2: Building sentences"},
