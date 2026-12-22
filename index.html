@@ -300,7 +300,7 @@ const lessonsOf=id=>{
 };
 const ytId=u=>{u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:''};
 const ytStart=u=>{const m=String(u).match(/[?&]t=(\d+)/);return m?+m[1]:0};
-function vidOf(l){if(l.u)return{url:l.u};if(l.c==='icdl')return l.v?{id:l.v,s:l.s||0,p:l.p||0}:null;const c=custom[l.id];if(c)return{id:c.id,s:c.s,own:1};return l.v?{id:l.v,s:l.s||0,p:l.p||0}:null}
+function vidOf(l){if(l.u)return{url:l.u};if(l.c==='icdl')return l.v?{id:l.v,s:l.s||0,p:l.p||0}:null;const c=custom[l.id];if(c)return{id:c.id,s:c.s,own:1};return l.v?{id:l.v,s:l.s||0,p:l.p||0,pi:l.pi||0}:null}
 function setLang(x){lang=x;sv('nx_lang',x);document.documentElement.lang=x;document.documentElement.dir=x==='ar'?'rtl':'ltr';document.getElementById('lang').textContent=x==='ar'?'EN':'ع';render()}
 document.getElementById('lang').onclick=()=>setLang(lang==='ar'?'en':'ar');
 const app=document.getElementById('app');
@@ -330,7 +330,7 @@ function lessonPage(id){
   if(ls[i+1])h+=`<a class="btn" href="#/l/${ls[i+1].id}">${t('next')} ${lang==='ar'?'←':'→'}</a>`;
   h+=`</div>`;app.innerHTML=h;
   document.getElementById('dn').onclick=()=>{done.has(l.id)?done.delete(l.id):done.add(l.id);sv('nx_done',[...done]);const owner=localStorage.getItem('nx_progress_owner');if(owner)sv('nx_done_'+owner,[...done]);nxSaveLessonProgress(l,done.has(l.id));tryIssue(l.c);lessonPage(id)};
-  const watch=document.getElementById('watchVideo');if(watch)watch.onclick=()=>{const mount=document.getElementById('videoMount');const frame=document.createElement('iframe');const playerHost='https://www.youtube.com';frame.src=v.url?v.url:(v.p?(playerHost+'/embed/videoseries?list='+encodeURIComponent(v.id)+'&rel=0&playsinline=1'):(playerHost+'/embed/'+encodeURIComponent(v.id)+'?rel=0&playsinline=1'+(v.s?'&start='+v.s:'')));frame.title=L(l,'t');frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.loading='eager';mount.replaceChildren(frame);mount.style.display='block';document.getElementById('videoGate').remove()};
+  const watch=document.getElementById('watchVideo');if(watch)watch.onclick=()=>{const mount=document.getElementById('videoMount');const frame=document.createElement('iframe');const playerHost='https://www.youtube.com';frame.src=v.url?v.url:(v.p?(playerHost+'/embed/videoseries?list='+encodeURIComponent(v.id)+'&index='+encodeURIComponent(v.pi||0)+'&rel=0&playsinline=1'):(playerHost+'/embed/'+encodeURIComponent(v.id)+'?rel=0&playsinline=1'+(v.s?'&start='+v.s:'')));frame.title=L(l,'t');frame.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share;fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.loading='eager';mount.replaceChildren(frame);mount.style.display='block';document.getElementById('videoGate').remove()};
   const r=document.getElementById('rst');if(r)r.onclick=()=>{delete custom[l.id];sv('nx_custom',custom);lessonPage(id)};
   const s=document.getElementById('sv');if(s)s.onclick=()=>{const u=document.getElementById('url').value,x=ytId(u);if(!x){document.getElementById('err').textContent=t('bad');return}custom[l.id]={id:x,s:ytStart(u)};sv('nx_custom',custom);lessonPage(id)};
   if(window.__nxProgressLoaded)nxSaveLessonProgress(l,done.has(l.id));
