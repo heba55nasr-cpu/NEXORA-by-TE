@@ -51,6 +51,59 @@
       DATA.questions.push({c:c.id,qa:"ما معنى التعبير «"+entry[0]+"»؟",qe:'What does "'+entry[0]+'" mean?',oa:[entry[1],...alternatives],oe:[entry[1],...alternatives],k:0});
     });
   });
+
+  // Italian is the first fully authored course: 20 progressive lessons and a 15-question final quiz.
+  const itLessons = [
+    ["الأبجدية الإيطالية والحروف","The Italian alphabet","تتكوّن الأبجدية الإيطالية الأساسية من 21 حرفًا. تعرّف إلى أسماء الحروف، والحروف الإضافية المستخدمة في الكلمات الأجنبية، وكيف تهجّي اسمك.","Learn the 21 core Italian letters, the extra letters found in loanwords, and how to spell your name."],
+    ["الأرقام من صفر إلى مئة","Numbers from zero to one hundred","تعلّم الأرقام من zero إلى cento، ولاحظ تركيب الأعداد مثل ventidue وtrentacinque. تدرب على قول عمرك ورقم هاتفك.","Learn numbers from zero to cento and practise combinations such as ventidue and trentacinque, plus your age and phone number."],
+    ["أصوات الإيطالية والنطق","Italian sounds and pronunciation","تدرّب على نطق c وch وg وgh وgli وgn، والفرق بين الحروف المضعّفة. اقرأ كلمات مثل casa وchiave وfamiglia بوضوح.","Practise c/ch, g/gh, gli, gn and double consonants; read casa, chiave and famiglia clearly."],
+    ["التحيات والتعبيرات المهذبة","Greetings and polite expressions","استخدم buongiorno وbuonasera وciao، وتعلّم متى تختار التعبير الرسمي، مع per favore وgrazie وprego.","Use buongiorno, buonasera and ciao appropriately, with polite expressions such as per favore, grazie and prego."],
+    ["التعارف وتقديم النفس","Meeting people and introducing yourself","كوّن حوارًا بسيطًا: Mi chiamo…، Sono egiziana، Piacere. تعلّم السؤال عن الاسم والبلد واللغة.","Build a short dialogue with Mi chiamo…, Sono egiziana and Piacere; ask about names, countries and languages."],
+    ["أدوات التعريف والجنس والعدد","Articles, gender and number","افهم il وlo وla وl’ وi وgli وle، وكيف يتغير الاسم من المفرد إلى الجمع مع أمثلة سهلة.","Understand il, lo, la, l’, i, gli and le, and how Italian nouns change from singular to plural."],
+    ["الضمائر وفعل essere","Pronouns and the verb essere","تعلّم io وtu وlui/lei وnoi وvoi وloro، وصرف essere: sono, sei, è, siamo, siete, sono.","Learn subject pronouns and conjugate essere: sono, sei, è, siamo, siete, sono."],
+    ["فعل avere والأشياء التي نملكها","Avere and what we have","استخدم avere للتعبير عن الملكية والعمر: Ho un libro، Ho vent’anni. تدرب على النفي والسؤال.","Use avere for possession and age: Ho un libro, Ho vent’anni; practise questions and negatives."],
+    ["الأفعال المنتظمة في الحاضر","Regular present-tense verbs","تعرّف إلى نهايات أفعال -are و-ere و-ire، وصرف parlare وprendere وdormire في جمل يومية.","Learn -are, -ere and -ire endings and conjugate parlare, prendere and dormire in everyday sentences."],
+    ["ترتيب الجملة والنفي والسؤال","Word order, negatives and questions","ابنِ جملة إيطالية بسيطة، واستخدم non للنفي، وأدوات السؤال chi وche cosa وdove وquando وperché.","Build simple Italian sentences, use non for negatives, and ask with chi, che cosa, dove, quando and perché."],
+    ["أيام الأسبوع والوقت والتاريخ","Weekdays, time and dates","تعلّم أيام الأسبوع والشهور، واسأل Che ore sono? وA che ora…? وحدد موعدًا وتاريخًا.","Learn weekdays and months, ask the time, and arrange an appointment or date."],
+    ["العائلة والصفات والوصف","Family, adjectives and descriptions","صف أفراد العائلة والمظهر والشخصية، وانتبه إلى توافق الصفات مع الاسم في النوع والعدد.","Describe family, appearance and personality, observing adjective agreement in gender and number."],
+    ["الطعام والمقهى والمطعم","Food, cafés and restaurants","تعلّم أسماء الوجبات والمشروبات، واطلب بأدب: Vorrei un caffè، Il conto, per favore.","Learn meal and drink vocabulary and order politely with Vorrei un caffè and Il conto, per favore."],
+    ["المنزل والأماكن والاتجاهات","Home, places and directions","صف الغرف والأثاث، واسأل عن مكان شيء باستخدام dov’è، وافهم يمينًا ويسارًا وأمام وخلف.","Describe rooms and furniture, ask where things are with dov’è, and understand basic directions."],
+    ["التسوق والألوان والأسعار","Shopping, colours and prices","اسأل Quanto costa? وQuanto costano? وتعلّم الألوان والمقاسات وعبارات الشراء والمساومة المهذبة.","Ask prices, learn colours and sizes, and practise useful shopping phrases."],
+    ["الروتين اليومي والأفعال الانعكاسية","Daily routine and reflexive verbs","صف يومك باستخدام mi sveglio وmi alzo وmi preparo، مع كلمات التكرار مثل sempre وspesso وmai.","Describe your routine with reflexive verbs and frequency words such as sempre, spesso and mai."],
+    ["الماضي القريب passato prossimo","The passato prossimo","عبّر عن أحداث انتهت باستخدام avere أو essere مع اسم المفعول: Ho studiato، Sono andata. تعرّف إلى المطابقة الأساسية.","Talk about completed events using avere or essere with past participles; learn basic agreement."],
+    ["المستقبل والخطط والآراء","Future plans and opinions","تحدث عن خططك باستخدام المستقبل القريب andare a + infinitive، وعبّر عن رأيك باستخدام penso che وsecondo me.","Talk about plans with andare a + infinitive and express opinions with penso che and secondo me."],
+    ["المحادثات العملية وحل المواقف","Practical conversations and problem solving","تدرّب على حوار في الفندق ومحطة القطار، وطلب المساعدة، وشرح مشكلة، وطلب إعادة الكلام ببطء.","Practise hotel and station dialogues, asking for help, explaining a problem and requesting repetition."],
+    ["بناء فقرة ومحادثة متكاملة","Writing a paragraph and a complete conversation","اكتب فقرة مترابطة عن نفسك ويومك وخططك، ثم قدّم محادثة تجمع الماضي والحاضر والمستقبل وأسئلة المتابعة.","Write a connected paragraph about yourself, your day and plans, then hold a conversation using past, present and future."]
+  ];
+  const itCourse = DATA.courses.find(x=>x.id==="italian");
+  if(itCourse){
+    itCourse.ga="من الحروف والنطق إلى المحادثة والكتابة بثقة";
+    itCourse.ge="From the alphabet and pronunciation to confident conversation and writing";
+    itCourse.da="كورس إيطالي متدرج من الصفر: الأبجدية والأرقام والنطق، ثم القواعد والمفردات والمحادثات، وصولًا إلى الماضي والمستقبل وكتابة فقرات متكاملة.";
+    itCourse.de="A progressive Italian course from zero: alphabet, numbers and pronunciation, followed by grammar, vocabulary, conversations, past and future tenses, and connected writing.";
+    DATA.lessons=DATA.lessons.filter(x=>!(x.c==="italian"));
+    itLessons.forEach((x,i)=>DATA.lessons.push({id:"italian-"+String(i+1).padStart(2,"0"),c:"italian",o:i+1,ma:modules[Math.floor(i/5)].ar,me:modules[Math.floor(i/5)].en,ta:x[0],te:x[1],ba:x[2],be:x[3],d:"20–30 دقيقة / 20–30 min",v:"",s:0}));
+  }
+  const itQuiz = [
+    ["كم عدد الحروف الأساسية في الأبجدية الإيطالية؟","How many core letters are in the Italian alphabet?",["21","26","28","30"],0],
+    ["ما معنى buongiorno؟","What does buongiorno mean?",["صباح الخير","مساء الخير","إلى اللقاء","شكرًا"],0],
+    ["أي كلمة تعني «شكرًا»؟","Which word means “thank you”?",["Grazie","Prego","Scusa","Ciao"],0],
+    ["ما الضمير الذي يعني «أنا»؟","Which pronoun means “I”?",["io","tu","noi","loro"],0],
+    ["ما التصريف الصحيح لـ essere مع io؟","What is the correct form of essere with io?",["sono","sei","è","siamo"],0],
+    ["أي أداة تعريف تناسب غالبًا كلمة ragazza؟","Which article usually goes with ragazza?",["la","il","lo","gli"],0],
+    ["ما معنى venti؟","What does venti mean?",["عشرون","اثنا عشر","ثلاثون","مئة"],0],
+    ["أي عبارة تعني «لا أفهم»؟","Which phrase means “I do not understand”?",["Non capisco","Mi chiamo","Come stai?","A presto"],0],
+    ["أي نهاية ترتبط غالبًا بالفعل المنتظم parlare مع io؟","Which ending does regular parlare take with io?",["-o","-i","-a","-iamo"],0],
+    ["ما أداة النفي الأساسية؟","What is the basic negation word?",["non","che","dove","con"],0],
+    ["كيف تسأل «كم الساعة؟»؟","How do you ask “What time is it”?",["Che ore sono?","Quanto costa?","Come ti chiami?","Dove vai?"],0],
+    ["ما معنى famiglia؟","What does famiglia mean?",["عائلة","مدينة","مدرسة","محطة"],0],
+    ["أي عبارة مناسبة لطلب شيء بأدب؟","Which phrase politely expresses what you would like?",["Vorrei…","Non so","Arrivederci","Ieri"],0],
+    ["أي جملة تعبّر عن حدث ماضٍ؟","Which sentence describes a completed past event?",["Ho studiato ieri","Studio adesso","Studierò domani","Studio ogni giorno"],0],
+    ["ما معنى secondo me؟","What does secondo me mean?",["في رأيي","من فضلك","بعد قليل","على اليمين"],0]
+  ];
+  DATA.questions=DATA.questions.filter(x=>x.c!=="italian");
+  itQuiz.forEach(q=>DATA.questions.push({c:"italian",qa:q[0],qe:q[1],oa:q[2],oe:q[2],k:q[3]}));
+
   window.NEXORA_LANGUAGE_ACADEMY={courseIds:languages.map(x=>x.id),addedAt:"2026-12-22"};
   if (typeof render === "function" && document.getElementById("siteShell")?.style.display !== "none") render();
 })();
