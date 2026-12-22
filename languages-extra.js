@@ -102,7 +102,8 @@
     ["ما معنى secondo me؟","What does secondo me mean?",["في رأيي","من فضلك","بعد قليل","على اليمين"],0]
   ];
   DATA.questions=DATA.questions.filter(x=>x.c!=="italian");
-  itQuiz.forEach(q=>DATA.questions.push({c:"italian",qa:q[0],qe:q[1],oa:q[2],oe:q[2],k:q[3]}));
+  const itOptionEnglish = {"21":"21","26":"26","28":"28","30":"30","صباح الخير":"Good morning","مساء الخير":"Good evening","إلى اللقاء":"Goodbye","شكرًا":"Thank you","Grazie":"Grazie","Prego":"You're welcome","Scusa":"Excuse me","Ciao":"Hello / bye","io":"I","tu":"you (singular)","noi":"we","loro":"they","sono":"am","sei":"are","è":"is","siamo":"are (we)","la":"the (feminine)","il":"the (masculine)","lo":"the (masculine, special form)","gli":"the (masculine plural)","عشرون":"twenty","اثنا عشر":"twelve","ثلاثون":"thirty","مئة":"one hundred","Non capisco":"I do not understand","Mi chiamo":"My name is","Come stai?":"How are you?","A presto":"See you soon","-o":"-o","-i":"-i","-a":"-a","-iamo":"-iamo","non":"not","che":"what / that","dove":"where","con":"with","Che ore sono?":"What time is it?","Quanto costa?":"How much does it cost?","Come ti chiami?":"What is your name?","Dove vai?":"Where are you going?","عائلة":"family","مدينة":"city","مدرسة":"school","محطة":"station","Vorrei…":"I would like…","Non so":"I don't know","Arrivederci":"Goodbye","Ieri":"Yesterday","Ho studiato ieri":"I studied yesterday","Studio adesso":"I am studying now","Studierò domani":"I will study tomorrow","Studio ogni giorno":"I study every day","في رأيي":"in my opinion","من فضلك":"please","بعد قليل":"soon","على اليمين":"on the right"};
+  itQuiz.forEach(q=>DATA.questions.push({c:"italian",qa:q[0],qe:q[1],oa:q[2],oe:q[2].map(x=>itOptionEnglish[x]||x),k:q[3]}));
 
   window.NEXORA_LANGUAGE_ACADEMY={courseIds:languages.map(x=>x.id),addedAt:"2026-12-22"};
   if (typeof render === "function" && document.getElementById("siteShell")?.style.display !== "none") render();
